@@ -25,17 +25,22 @@ create table if not exists public.av_class_secrets (
 
 -- 학생 자료 한 건 = 한 행. 같은 (학생, kind, key) 는 최신 행이 유효합니다.
 --  kind: drawing(손그림 사진) | animated(Meta 움직이는 그림) | answer(질문 대답) | voice(목소리) | choice(고르기) | profile(동의 등)
+--        character(선생님이 올린 고정 인물: key photo=기준 사진, look=고정 외모 설명) | scene(선생님이 올린 장면 이미지: key s1~s5)
 create table if not exists public.av_items (
   id uuid primary key default gen_random_uuid(),
   class_id uuid not null references public.av_classes(id) on delete cascade,
   nick text not null check (char_length(btrim(nick)) between 1 and 20),
-  kind text not null check (kind in ('drawing', 'animated', 'answer', 'voice', 'choice', 'profile')),
+  kind text not null check (kind in ('drawing', 'animated', 'answer', 'voice', 'choice', 'profile', 'character', 'scene')),
   key text not null default '' check (char_length(key) <= 40),
   value text not null default '' check (char_length(value) <= 1000),
   by_helper boolean not null default false,
   media text check (media is null or char_length(media) <= 6000000),
   created_at timestamptz not null default now()
 );
+-- 이미 만들어진 DB 에도 새 kind 가 들어가도록 제약을 다시 만듭니다 (다시 실행해도 안전)
+alter table public.av_items drop constraint if exists av_items_kind_check;
+alter table public.av_items add constraint av_items_kind_check
+  check (kind in ('drawing', 'animated', 'answer', 'voice', 'choice', 'profile', 'character', 'scene'));
 create index if not exists av_items_class_idx on public.av_items (class_id, nick, kind, key, created_at desc);
 
 alter table public.av_classes enable row level security;
@@ -85,6 +90,8 @@ begin
   select c.id, c.is_open into v_class, v_open from public.av_classes c where c.code = upper(btrim(p_code));
   if v_class is null then raise exception 'class'; end if;
   if not v_open then raise exception 'closed'; end if;
+  -- 고정 인물·장면 이미지는 선생님만 올립니다 (학생 기기가 기준 사진을 덮어쓰지 못하게)
+  if p_kind in ('character', 'scene') then raise exception 'kind'; end if;
   -- 이미지·소리: data URL 만 받습니다(외부 링크 금지)
   if p_media is not null and p_media !~ '^data:(image|audio|video)/[a-z0-9.+-]+(;[a-z0-9=.+-]+)*;base64,' then
     raise exception 'media_type';
@@ -137,6 +144,30 @@ begin
   return v;
 end $$;
 
+-- 선생님: 고정 인물(기준 사진·외모 설명)과 장면 이미지 올리기. 학급이 닫혀 있어도 됩니다.
+-- 아직 입장하지 않은 학생도 별명으로 칸을 먼저 만들 수 있습니다 (학생 수 = 인물 칸 수).
+create or replace function public.av_admin_submit(
+  p_code text, p_pin text, p_nick text, p_kind text, p_key text, p_value text, p_media text)
+returns uuid
+language plpgsql security definer set search_path = public as $$
+declare v_class uuid; v_id uuid; v_count int;
+begin
+  if not public.av_check_pin(p_code, p_pin) then raise exception 'pin'; end if;
+  if p_kind not in ('character', 'scene') then raise exception 'kind'; end if;
+  if p_kind = 'character' and coalesce(p_key, '') not in ('photo', 'look') then raise exception 'kind'; end if;
+  if p_kind = 'scene' and coalesce(p_key, '') !~ '^s[1-5]$' then raise exception 'kind'; end if;
+  if p_media is not null and p_media !~ '^data:image/[a-z0-9.+-]+(;[a-z0-9=.+-]+)*;base64,' then
+    raise exception 'media_type';
+  end if;
+  select c.id into v_class from public.av_classes c where c.code = upper(btrim(p_code));
+  select count(*) into v_count from public.av_items i where i.class_id = v_class;
+  if v_count >= 3000 then raise exception 'class_full'; end if;
+  insert into public.av_items (class_id, nick, kind, key, value, media, by_helper)
+  values (v_class, btrim(p_nick), p_kind, p_key, coalesce(p_value, ''), p_media, false)
+  returning id into v_id;
+  return v_id;
+end $$;
+
 -- 학생 한 명 또는 학급 전체 자료 삭제 (p_nick 이 null 이면 전체)
 create or replace function public.av_admin_delete(p_code text, p_pin text, p_nick text)
 returns integer
@@ -166,6 +197,7 @@ revoke all on function public.av_submit(text, text, text, text, text, text, bool
 revoke all on function public.av_check_pin(text, text) from public;
 revoke all on function public.av_admin_list(text, text) from public;
 revoke all on function public.av_admin_media(text, text, uuid) from public;
+revoke all on function public.av_admin_submit(text, text, text, text, text, text, text) from public;
 revoke all on function public.av_admin_delete(text, text, text) from public;
 revoke all on function public.av_set_open(text, text, boolean) from public;
 
@@ -175,5 +207,6 @@ grant execute on function public.av_submit(text, text, text, text, text, text, b
 grant execute on function public.av_check_pin(text, text) to anon, authenticated;
 grant execute on function public.av_admin_list(text, text) to anon, authenticated;
 grant execute on function public.av_admin_media(text, text, uuid) to anon, authenticated;
+grant execute on function public.av_admin_submit(text, text, text, text, text, text, text) to anon, authenticated;
 grant execute on function public.av_admin_delete(text, text, text) to anon, authenticated;
 grant execute on function public.av_set_open(text, text, boolean) to anon, authenticated;

@@ -24,8 +24,21 @@ window.AVP = (function () {
       nick: st.nick, name: name, likes: said(a.q2), place: place, want: said(a.q4), but: said(a.q5),
       so: said(a.q7), fin: said(a.q8), f1: f1, f2: f2, style: style, motion: motion, genre: genre,
       song: said(a.song), line: said(a.line), dream: said(a.dream),
-      storyType: opt('STORY_TYPES', c.q0), edits: st.edits || [], voiceOk: st.consent === 'voice_ok'
+      storyType: opt('STORY_TYPES', c.q0), edits: st.edits || [], voiceOk: st.consent === 'voice_ok',
+      look: said(st.look), hasRef: !!st.photo
     };
+  }
+
+  // 얼굴·모양이 바뀌지 않게: 선생님이 등록한 고정 외모 문장을 모든 프롬프트에 똑같이 반복합니다.
+  function lockLine(m) {
+    return 'Fixed character look (repeat exactly, never change): ' + (m.look || 'same shape, colors and proportions as the reference image') + '.' +
+      (m.hasRef ? ' Use the attached fixed character reference image as the only source of identity.' : '');
+  }
+  // 앞 장면의 마지막 장면과 이어지게(시작·끝 프레임 연결)
+  function linkLine(i) {
+    return i === 0 ? 'This is the first scene; end on a calm still pose.' :
+      'Continue from the last frame of scene ' + i + ' (same character, light and setting)' +
+      (i < 4 ? ', and end on a calm still pose so scene ' + (i + 2) + ' can start from it.' : ', and end on a calm happy still pose.');
   }
 
   // 5장면 내레이션 (학생 말 그대로 + 짧은 연결 문장)
@@ -82,6 +95,7 @@ window.AVP = (function () {
       '- 학생이 그린 모양, 선, 색, 비율을 최대한 그대로 살려 줘. 새 팔다리나 장식을 더하지 마.\n' +
       '- 스타일: ' + m.style.label + ' (' + m.style.en + ')\n' +
       '- 캐릭터 이름: ' + m.name + (m.likes ? ' / 좋아하는 것: ' + m.likes : '') + '\n' +
+      (m.look ? '- 고정 외모(앞으로 모든 장면에서 똑같이 유지): ' + m.look + '\n' : '') +
       '- 흰 배경, 정면, 전신 한 명만. 글자는 넣지 마.\n' +
       '- ' + CALM;
   }
@@ -90,13 +104,15 @@ window.AVP = (function () {
     return scenes(m).map(function (s, i) {
       return {
         image: 'Use the attached character exactly as it looks (same shape and colors). Create scene ' + (i + 1) + ' of 5 for a short picture-book video, 16:9.\n' +
-          'Scene goal: ' + s.en + '.\n' +
+          lockLine(m) + '\n' +
+          'Scene goal: ' + s.en + '.\n' + linkLine(i) + '\n' +
           'Setting: ' + (m.place ? m.place.en : 'a warm friendly place') + '.\n' +
           'Style: ' + m.style.en + '. ' + CALM + '\n' +
           '장면 내용(학생 이야기): ' + s.text,
         video: 'Animate the attached image into an 8-second clip.\n' +
           'The character ' + s.act + '.\n' +
           'Slow gentle movement, steady camera (slow push-in at most), no cuts, no flashing, no text on screen, calm pace suitable for children with sensory sensitivity. Keep the character design identical.\n' +
+          lockLine(m) + ' ' + linkLine(i) + '\n' +
           '장면 내용(학생 이야기): ' + s.text
       };
     });
@@ -158,13 +174,33 @@ window.AVP = (function () {
     var s = scenes(m)[i], tag = elementTag(m);
     return 'Create a short animated clip of the ' + tag + ' element character. Use the ' + tag + ' element (and the attached scene image, if any) as the strict and only source of the character\'s identity.\n\n' +
       '■ DURATION — 5s: setup -> action -> small payoff. One continuous shot, no cuts.\n\n' +
-      '■ IDENTITY — LOCKED\nSame body shape, line thickness, colors and proportions as the student\'s drawing. Never substitute a generic character. No realistic human face.\n\n' +
+      '■ IDENTITY — LOCKED\nSame body shape, line thickness, colors and proportions as the student\'s drawing. Never substitute a generic character. No realistic human face.\n' + lockLine(m) + '\n\n' +
+      '■ CONTINUITY\n' + linkLine(i) + '\n\n' +
       '■ ART STYLE — LOCKED\n' + m.style.en + '. ' + CALM + '\n\n' +
       '■ CHARACTER SCALE — LOCKED\nCharacter about 30-40% of frame height, medium-wide shot, calm space around it.\n\n' +
       '■ SCENE (student story, keep the meaning exactly)\n' + s.text + '\nAction: the character ' + s.act + '. Setting: ' + (m.place ? m.place.en : 'a warm friendly place') + '. Goal: ' + s.en + '.\n\n' +
       '■ AUTO-DIRECT\nAdd gentle secondary motion (blinking, small head bob). Soft warm light. Camera locked-off or very slow push-in.\n\n' +
       '■ NEGATIVE\nNo text, captions, logos or UI. No flashing, flicker, strobe or fast motion. No scary elements. No extra characters unless the scene names a friend. No distorted or extra limbs. No identity drift.';
   }
+  // Claude(+Higgsfield 연결)에 한 번에 붙여 넣는 인물별 일괄 제작 지시문. 대괄호 변수만 바꿔 다시 쓸 수 있습니다.
+  function claudeBatchPrompt(m) {
+    var sc = scenes(m), tag = elementTag(m);
+    return '너는 특수학급 AI 영상 수업의 제작 보조야. Higgsfield가 연결돼 있으면 직접 생성하고, 아니면 단계별 프롬프트만 정리해 줘.\n\n' +
+      '[변수 — 이 부분만 바꿔서 다시 쓸 수 있어]\n' +
+      '- 주인공: ' + m.name + ' (학생 별명: ' + m.nick.trim() + ')\n' +
+      '- 고정 외모: ' + (m.look || TODO) + '\n' +
+      '- 기준 이미지: ' + (m.hasRef ? '첨부한 고정 인물 사진' : TODO + ' (대시보드 "고정 인물" 탭에서 등록)') + '\n' +
+      '- 스타일: ' + m.style.label + ' (' + m.style.en + ') / 움직임: ' + m.motion.label + ' / 장소: ' + (m.place ? m.place.label : TODO) + '\n' +
+      '- Higgsfield 요소 이름: ' + tag + '\n\n' +
+      '[순서]\n' +
+      '1) 기준 이미지로 캐릭터 시트를 만들어 ' + tag + ' 요소로 등록한다 (얼굴·모양 고정).\n' +
+      '2) 아래 5장면 이미지를 ' + tag + ' 요소와 고정 외모 문장을 넣어 하나씩 만든다. 한 번에 한 가지만 바꾼다.\n' +
+      '3) 장면 이미지마다 5~8초 영상을 만든다. 앞 장면의 마지막 프레임에서 다음 장면이 시작되게 이어 붙인다.\n' +
+      '4) 장면마다 결과를 보여 주고, 얼굴·색이 기준과 달라지면 다시 만든다.\n\n' +
+      '[규칙] 학생 문장은 바꾸지 마. 색 4가지 안쪽, 느린 움직임, 번쩍임·무서운 요소·글자 없음. 사람 얼굴 사진·실명 사용 금지.\n\n' +
+      '[5장면]\n' + sc.map(function (s, i) { return (i + 1) + '. [' + s.slot + '] ' + s.text + ' — 움직임: ' + s.act; }).join('\n');
+  }
+
   function posterPrompt(title, dateText) {
     return 'Use image 1 (the class group picture or ending scene) as the base image. Keep every character, color, composition and drawing texture of image 1 completely unchanged.\n' +
       'Add only a clean title at the bottom: "' + title + '" and a small date line under it: "' + dateText + '". Use rounded bold Korean lettering, high contrast, no other text.\n' +
@@ -204,6 +240,6 @@ window.AVP = (function () {
       '## 6. 참고 자료\n\n- 학생 손그림: ' + m.nick.trim() + '_drawing.jpg (대시보드에서 내려받아 첨부)\n- 움직이는 그림(있으면): ' + m.nick.trim() + '_animated\n- 노래 프롬프트: 대시보드 ⑤\n';
   }
 
-  return { model: model, guide: guide, taskOrder: taskOrder, characterSheetPrompt: characterSheetPrompt, reviewPrompt: reviewPrompt, higgsfieldScene: higgsfieldScene, posterPrompt: posterPrompt, elementTag: elementTag, scenes: scenes, story5: story5, characterPrompt: characterPrompt, scenePrompts: scenePrompts,
+  return { model: model, claudeBatchPrompt: claudeBatchPrompt, guide: guide, taskOrder: taskOrder, characterSheetPrompt: characterSheetPrompt, reviewPrompt: reviewPrompt, higgsfieldScene: higgsfieldScene, posterPrompt: posterPrompt, elementTag: elementTag, scenes: scenes, story5: story5, characterPrompt: characterPrompt, scenePrompts: scenePrompts,
     songPrompt: songPrompt, masterPrompt: masterPrompt, narration: narration, dreamsPrompt: dreamsPrompt, TODO: TODO };
 })();

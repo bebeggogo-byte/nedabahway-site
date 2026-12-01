@@ -30,6 +30,8 @@ window.AV = (function () {
     if (/closed/.test(m)) return '지금은 학급이 닫혀 있어요.';
     if (/pin/.test(m)) return 'PIN이 맞지 않습니다.';
     if (/media_type/.test(m)) return '사진이나 소리 파일만 올릴 수 있어요.';
+    if (m === 'kind') return '서버 SQL이 최신이 아닙니다. SETUP-AIVIDEO.md 의 SQL을 다시 실행해 주세요.';
+    if (/av_admin_submit/.test(m)) return '서버 SQL이 최신이 아닙니다. SETUP-AIVIDEO.md 의 SQL을 다시 실행해 주세요.';
     if (/class_full/.test(m)) return '학급 저장 공간이 가득 찼습니다.';
     if (/Failed to fetch|NetworkError/.test(m)) return '인터넷 연결을 확인해 주세요.';
     return '잠시 후 다시 해 주세요. (' + m + ')';
@@ -153,6 +155,10 @@ window.AV = (function () {
     checkPin: function (code, pin) { return rpc('av_check_pin', { p_code: code, p_pin: pin }); },
     list: function (code, pin) { return rpc('av_admin_list', { p_code: code, p_pin: pin }); },
     media: function (code, pin, id) { return rpc('av_admin_media', { p_code: code, p_pin: pin, p_id: id }); },
+    // 선생님: 고정 인물(kind character, key photo|look) · 장면 이미지(kind scene, key s1~s5)
+    adminSubmit: function (code, pin, o) {
+      return rpc('av_admin_submit', { p_code: code, p_pin: pin, p_nick: o.nick, p_kind: o.kind, p_key: o.key, p_value: o.value || '', p_media: o.media || null });
+    },
     del: function (code, pin, nick) { return rpc('av_admin_delete', { p_code: code, p_pin: pin, p_nick: nick || null }); },
     setOpen: function (code, pin, open) { return rpc('av_set_open', { p_code: code, p_pin: pin, p_open: open }); },
     joinUrl: function (code) { return location.origin + location.pathname.replace(/[^/]*$/, '') + '?c=' + encodeURIComponent(code); }
