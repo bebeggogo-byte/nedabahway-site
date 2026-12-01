@@ -24,7 +24,7 @@ window.AVP = (function () {
       nick: st.nick, name: name, likes: said(a.q2), place: place, want: said(a.q4), but: said(a.q5),
       so: said(a.q7), fin: said(a.q8), f1: f1, f2: f2, style: style, motion: motion, genre: genre,
       song: said(a.song), line: said(a.line), dream: said(a.dream),
-      storyType: opt('STORY_TYPES', c.q0), edits: st.edits || []
+      storyType: opt('STORY_TYPES', c.q0), edits: st.edits || [], voiceOk: st.consent === 'voice_ok'
     };
   }
 
@@ -156,6 +156,39 @@ window.AVP = (function () {
       'Do not regenerate or modify any area outside the title band. Poster ratio 2:3.';
   }
 
-  return { model: model, guide: guide, reviewPrompt: reviewPrompt, higgsfieldScene: higgsfieldScene, posterPrompt: posterPrompt, elementTag: elementTag, scenes: scenes, story5: story5, characterPrompt: characterPrompt, scenePrompts: scenePrompts,
+  // CapCut·Dreamina AI 캔버스용 과업지시서 (사용자 제공 양식의 항목 순서를 그대로 따름)
+  function taskOrder(m, classTitle, owner) {
+    var today = new Date().toISOString().slice(0, 10);
+    var sc = scenes(m), sp = scenePrompts(m);
+    return '# 과업지시서 (클로드 협업용)\n\n' +
+      '## 1. 기본 과업 정보\n\n| 항목 | 내용 |\n| --- | --- |\n' +
+      '| 과업 제목 | ' + m.name + ' 그림 동화 영상 (학생 별명: ' + m.nick.trim() + ') |\n' +
+      '| 요청일 | ' + today + ' |\n| 예상 완료일 | 4일차 상영회 전 |\n' +
+      '| 담당자 | ' + (owner || '담당 선생님') + ' |\n| 협업 대상 | 클로드 AI 어시스턴트, CapCut·Dreamina AI 캔버스 |\n\n' +
+      '## 2. 과업 배경 및 목표\n\n### 과업 배경\n\n' + (classTitle || '특수학급') + ' 4일 AI 영상 수업. 학생이 손그림을 그리고 질문에 답한 내용(학생 말 그대로)을 선생님이 보완해 확정한 5장면 이야기로 짧은 영상을 만든다. 학생은 재료(그림·말·고르기)를 맡고, AI 조작은 선생님이 한다.\n\n' +
+      '### 최종 목표\n\n' +
+      '- [ ] 목표 1: 손그림 모양과 색이 알아보이는 캐릭터로 5장면 영상(장면당 5~8초, 전체 30~40초) 완성\n' +
+      '- [ ] 목표 2: 학생 문장이 내레이션·자막에 빠짐없이 들어가고, 화면 자극(번쩍임·복잡한 색·빠른 컷)이 없을 것\n' +
+      '- [ ] 목표 3: 4일차 상영회에서 학급 합본으로 재생 (파일명 NN_' + m.nick.trim() + '.mp4, 16:9)\n\n' +
+      '## 3. 작업 범위\n\n### 포함 사항\n\n1. 손그림 → 캐릭터 이미지 1장 (스타일: ' + m.style.label + ')\n2. 장면 이미지 5장과 장면 영상 5개\n3. 30초 노래(' + m.genre.label + '), 내레이션·자막, 합본 편집\n\n' +
+      '### 제외 사항\n\n1. 사람 얼굴 사진·실명·학교 이름 사용\n2. 학생 문장을 바꾸거나 새 줄거리 추가\n3. 동의 없는 학생 실제 목소리 사용' + (m.line ? '' : ' (이 학생은 대사 녹음 없음)') + '\n\n' +
+      '## 4. 상세 요구사항\n\n### 필수 준수 조건\n\n' +
+      '- 캐릭터는 손그림과 같은 모양·선·색·비율을 유지하고 팔다리·장식을 새로 더하지 않는다\n' +
+      '- 색은 4가지 안쪽, 배경 단순, 글자 넣지 않기, 번쩍임·무서운 요소 금지, 느린 움직임과 고정 카메라\n' +
+      '- 문제 장면은 부드럽게, 끝은 행복하게. 톤: ' + (m.storyType ? m.storyType.label : '따뜻한 이야기') + '\n' +
+      '- 참고: 대시보드 프롬프트, 스킬 .claude/skills/aivideo-studio/SKILL.md\n\n' +
+      '### 확정된 5장면\n\n| 장면 | 내레이션(확정 문장) | 움직임 |\n| --- | --- | --- |\n' +
+      sc.map(function (s, i) { return '| ' + (i + 1) + ' ' + s.slot + ' | ' + s.text.replace(/\|/g, '/') + ' | ' + s.act + ' |'; }).join('\n') + '\n\n' +
+      '### 장면별 생성 프롬프트\n\n' + sp.map(function (p, i) { return '**장면 ' + (i + 1) + ' 이미지**\n\n```\n' + p.image + '\n```\n\n**장면 ' + (i + 1) + ' 영상**\n\n```\n' + p.video + '\n```\n'; }).join('\n') + '\n' +
+      '### 결과물 요건\n\n| 결과물 종류 | 예시 | 요구 사항 | 개수 |\n| --- | --- | --- | --- |\n' +
+      '| 이미지 | 캐릭터, 장면 | 16:9, 단순한 색, 글자 없음 | 캐릭터 1 + 장면 5 |\n' +
+      '| 영상 | 장면 클립 | 5~8초, 느린 움직임, 번쩍임 없음 | 5 |\n' +
+      '| 오디오 | 노래, 내레이션 | 노래 30초, 쉬운 4줄 가사 | 각 1 |\n' +
+      '| 기타 | 합본 | 자막 포함 mp4, 30~40초 | 1 |\n\n' +
+      '## 5. 작업 진행 가이드\n\n1. 전체 흐름을 분석해 초기 계획을 제안한다\n2. 캐릭터 이미지가 나오면 손그림과 비교해 확인을 받는다 (주요 의사결정 지점)\n3. 생성 실패·크레딧 부족·모양 변형이 생기면 즉시 알리고 대안을 제시한다\n4. 합본 시사 후 수정 요청을 반영해 최종본을 만든다\n\n' +
+      '## 6. 참고 자료\n\n- 학생 손그림: ' + m.nick.trim() + '_drawing.jpg (대시보드에서 내려받아 첨부)\n- 움직이는 그림(있으면): ' + m.nick.trim() + '_animated\n- 노래 프롬프트: 대시보드 ⑤\n';
+  }
+
+  return { model: model, guide: guide, taskOrder: taskOrder, reviewPrompt: reviewPrompt, higgsfieldScene: higgsfieldScene, posterPrompt: posterPrompt, elementTag: elementTag, scenes: scenes, story5: story5, characterPrompt: characterPrompt, scenePrompts: scenePrompts,
     songPrompt: songPrompt, masterPrompt: masterPrompt, narration: narration, dreamsPrompt: dreamsPrompt, TODO: TODO };
 })();

@@ -149,6 +149,9 @@
       '<button type="button" id="delst" class="block">이 학생 자료 지우기</button></div></div>' +
       '<div>' + storyEditor(scenes) +
       '<div class="card">' + promptBlock('Claude 검토 요청 (보완 문장 컨펌)', AVP.reviewPrompt(m)) + '</div>' +
+      '<div class="card"><h2>과업지시서 (CapCut·Dreamina)</h2><p class="muted">스토리를 확정한 뒤 복사하거나 .md로 내려받아 Dreamina AI 캔버스나 Claude에 붙여 넣으세요.</p>' +
+      '<button type="button" id="dlOrder" class="block">과업지시서 .md 내려받기</button>' +
+      promptBlock('과업지시서 전문', AVP.taskOrder(m, ($('classline').textContent || '').split(' · ')[0])) + '</div>' +
       '<div class="card"><h2>제작 순서</h2>' +
       '<p class="muted">① 손그림 내려받기 → ② ChatGPT에 그림 첨부 + 캐릭터 프롬프트 → ③ 캐릭터를 첨부해 장면 이미지 5장 → ④ 각 장면 이미지를 Sora·Veo에 넣고 영상 프롬프트 → ⑤ Gemini로 노래 → ⑥ CapCut·Vrew로 합치고 내레이션 → ⑦ 파일 이름을 "01_' + esc(s.nick) + '.mp4" 처럼 저장해 상영 모드에서 재생</p>' +
       promptBlock('5칸 이야기 (학생 말 그대로)', AVP.story5(m)) +
@@ -180,6 +183,11 @@
       $('stbody').querySelectorAll('[data-edit]').forEach(function (t) { var i = Number(t.getAttribute('data-edit')); ed[i] = t.value.trim() !== scenes[i].orig ? t.value.trim() : ''; });
       try { localStorage.setItem(editsKey(s.nick), JSON.stringify(ed)); } catch (e) { /* ignore */ }
       renderStudent(s);
+    });
+    $('dlOrder').addEventListener('click', function () {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([AVP.taskOrder(m, ($('classline').textContent || '').split(' · ')[0])], { type: 'text/markdown' }));
+      a.download = '과업지시서_' + s.nick + '.md'; a.click();
     });
     $('resetEdits').addEventListener('click', function () {
       if (!confirm('보완 문장을 지우고 학생 원문으로 되돌릴까요?')) return;
