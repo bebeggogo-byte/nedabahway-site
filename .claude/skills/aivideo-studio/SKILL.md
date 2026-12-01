@@ -44,7 +44,8 @@ Use only when the teacher asks and the account has credits (check `balance` firs
 
 1. Teacher downloads the drawing from the dashboard; upload it with `media_upload` (never upload face photos).
 2. Character image: `generate_image` with the drawing as reference and the dashboard's character prompt.
-3. Create one element per character with `elements_create` named after the character (for example `@분홍_코끼리_뿌뿌`). The element is an identity reference for the drawn character only.
+3. Character sheet: generate an 8-panel turnaround of the drawn character on a gray #B0B0B0 backdrop with the dashboard's "②-H" prompt, show it to the teacher, then create one element per character with `elements_create` named after the character (for example `@분홍_코끼리_뿌뿌`). The element is an identity reference for the drawn character only.
+3a. Before any video, show a still image of the scene and the credit quote, and wait for the teacher's OK.
 4. Scenes: `generate_video` with `model: seedance_2_5`, `mode: omni_reference`, the scene image as `start_image`, the element as `image_references`, and the dashboard's "④-H Higgsfield" prompt. Use `generate_video_batch` for the five scenes, then `jobs_wait`.
 5. Prompt pattern (base image + element identity only + "keep everything else unchanged"): change only the part named in the prompt and list what must stay identical. Never use it to swap a real person's face, and never put a student's face or a celebrity into a prompt.
 

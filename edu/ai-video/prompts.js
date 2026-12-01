@@ -141,14 +141,29 @@ window.AVP = (function () {
   // Higgsfield "@요소" 방식: 기준 이미지 1장 + 캐릭터 요소는 정체성 참고용으로만, 나머지는 그대로 둡니다.
   // 사람 얼굴 바꾸기에는 쓰지 않습니다(학생 얼굴·실존 인물 금지). 그림 캐릭터 일관성 유지에만 씁니다.
   function elementTag(m) { return '@' + m.name.replace(/\s+/g, '_'); }
+  // 손그림 캐릭터 시트(여러 각도) → Higgsfield Element 등록용. 사람 얼굴 사진은 쓰지 않습니다.
+  function characterSheetPrompt(m) {
+    return 'Create a character reference sheet (model sheet) of the exact same drawn character as the attached image (a student\'s hand drawing or its character version).\n' +
+      'LAYOUT\n- One single image, 2 rows x 4 columns = 8 equal panels, thin white gutters\n- Full body in every panel, identical character size and ground line in all 8 panels\n' +
+      'ANGLES\nRow 1: (1) front (2) three-quarter left (3) left side (4) back\nRow 2: (5) front, waving (6) three-quarter right (7) right side (8) front, happy jump\n' +
+      'IDENTITY LOCK - must be identical in every panel\nSame body shape, same proportions, same line thickness, same colors and patterns as the drawing. Keep the hand-drawn charm; do not add new limbs, clothes, accessories or a realistic face.\n' +
+      'STYLE\n' + m.style.en + '. Simple shapes, at most 4 main colors.\n' +
+      'SET\nSeamless medium gray backdrop (#B0B0B0), flat even soft lighting, no shadows clutter.\n' +
+      'DO NOT INCLUDE\nNo text, no labels, no numbers, no arrows, no watermark, no props, no background objects.\n\n' +
+      '완성되면 Higgsfield [Element] → [My Element] → [추가]에 이 시트를 올리고 이름을 "' + elementTag(m).slice(1) + '"로 저장하세요. 이후 프롬프트에서 ' + elementTag(m) + ' 로 부릅니다.';
+  }
+
+  // 노션 가이드의 LOCKED / AUTO-DIRECT 구조를 수업 규칙(느림·단순·번쩍임 없음)에 맞춘 장면 영상 프롬프트
   function higgsfieldScene(m, i) {
     var s = scenes(m)[i], tag = elementTag(m);
-    return 'Use image 1 (the student\'s hand-drawn scene or the previous scene image) as the base image and use the ' + tag + ' element only as the character identity reference.\n' +
-      'Keep the character exactly as the ' + tag + ' element: same body shape, line thickness, colors and proportions of the hand drawing. Do not add new limbs, clothes, accessories or a realistic face.\n' +
-      'In this shot the character ' + s.act + '.\n' +
-      'Keep the composition, background, colors and lighting of image 1 unchanged. Do not add text, logos or extra characters. ' + CALM + '\n' +
-      'Slow gentle motion, steady camera, 5 seconds, no flashing.\n' +
-      '장면 내용(학생 이야기): ' + s.text;
+    return 'Create a short animated clip of the ' + tag + ' element character. Use the ' + tag + ' element (and the attached scene image, if any) as the strict and only source of the character\'s identity.\n\n' +
+      '■ DURATION — 5s: setup -> action -> small payoff. One continuous shot, no cuts.\n\n' +
+      '■ IDENTITY — LOCKED\nSame body shape, line thickness, colors and proportions as the student\'s drawing. Never substitute a generic character. No realistic human face.\n\n' +
+      '■ ART STYLE — LOCKED\n' + m.style.en + '. ' + CALM + '\n\n' +
+      '■ CHARACTER SCALE — LOCKED\nCharacter about 30-40% of frame height, medium-wide shot, calm space around it.\n\n' +
+      '■ SCENE (student story, keep the meaning exactly)\n' + s.text + '\nAction: the character ' + s.act + '. Setting: ' + (m.place ? m.place.en : 'a warm friendly place') + '. Goal: ' + s.en + '.\n\n' +
+      '■ AUTO-DIRECT\nAdd gentle secondary motion (blinking, small head bob). Soft warm light. Camera locked-off or very slow push-in.\n\n' +
+      '■ NEGATIVE\nNo text, captions, logos or UI. No flashing, flicker, strobe or fast motion. No scary elements. No extra characters unless the scene names a friend. No distorted or extra limbs. No identity drift.';
   }
   function posterPrompt(title, dateText) {
     return 'Use image 1 (the class group picture or ending scene) as the base image. Keep every character, color, composition and drawing texture of image 1 completely unchanged.\n' +
@@ -189,6 +204,6 @@ window.AVP = (function () {
       '## 6. 참고 자료\n\n- 학생 손그림: ' + m.nick.trim() + '_drawing.jpg (대시보드에서 내려받아 첨부)\n- 움직이는 그림(있으면): ' + m.nick.trim() + '_animated\n- 노래 프롬프트: 대시보드 ⑤\n';
   }
 
-  return { model: model, guide: guide, taskOrder: taskOrder, reviewPrompt: reviewPrompt, higgsfieldScene: higgsfieldScene, posterPrompt: posterPrompt, elementTag: elementTag, scenes: scenes, story5: story5, characterPrompt: characterPrompt, scenePrompts: scenePrompts,
+  return { model: model, guide: guide, taskOrder: taskOrder, characterSheetPrompt: characterSheetPrompt, reviewPrompt: reviewPrompt, higgsfieldScene: higgsfieldScene, posterPrompt: posterPrompt, elementTag: elementTag, scenes: scenes, story5: story5, characterPrompt: characterPrompt, scenePrompts: scenePrompts,
     songPrompt: songPrompt, masterPrompt: masterPrompt, narration: narration, dreamsPrompt: dreamsPrompt, TODO: TODO };
 })();

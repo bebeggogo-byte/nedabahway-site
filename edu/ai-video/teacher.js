@@ -157,6 +157,7 @@
       promptBlock('5칸 이야기 (학생 말 그대로)', AVP.story5(m)) +
       promptBlock('총괄 프롬프트 — ChatGPT·Gemini에 한 번에 (사례 8 방식)', AVP.masterPrompt(m)) +
       promptBlock('② 캐릭터 만들기 — ChatGPT 이미지 (손그림 첨부)', AVP.characterPrompt(m)) +
+      promptBlock('②-H 캐릭터 시트 → Higgsfield ' + AVP.elementTag(m) + ' 요소 등록 (캐릭터 첨부)', AVP.characterSheetPrompt(m)) +
       sc.map(function (p, i) {
         return '<h3>장면 ' + (i + 1) + ' · ' + scenes[i].slot + '</h3>' +
           promptBlock('③ 장면 이미지 — ChatGPT (캐릭터 첨부)', p.image) +
