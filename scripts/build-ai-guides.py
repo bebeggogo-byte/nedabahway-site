@@ -596,7 +596,7 @@ def guide(i, g):
     n = i + 1
     gname = GROUPS[g['g']][0]
     title = f'{g["title"]} — AI 잘 쓰는 방법 {n:02d} | 네다바웨이'
-    desc = g['short']
+    desc = f"{g['short']} 네다바웨이 「AI 잘 쓰는 방법」 환경 세팅 가이드 {n:02d}/12."
     url = f'{SITE}/ai/{g["slug"]}/'
     prev = GUIDES[i-1] if i > 0 else None
     nxt = GUIDES[i+1] if i < 11 else None
