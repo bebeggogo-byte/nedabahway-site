@@ -12,7 +12,7 @@ Pipeline: students (or a helper teacher) submit drawing photo, short answers, ch
 1. A JSON export from the dashboard (`학급 설정·QR` tab -> `글 자료 내보내기`). Preferred: it contains no images or voice.
 2. Supabase MCP `execute_sql` on the user's project, text columns only:
    `select nick, kind, key, value, by_helper, created_at from av_items i join av_classes c on c.id = i.class_id where c.code = '<CODE>' and kind in ('answer','choice','profile') order by nick, kind, key, created_at desc;`
-   Keep only the newest row per (nick, kind, key). Never select the `media` column unless the teacher asks for a specific file.
+   Keep only the newest row per (nick, kind, key). Teacher-uploaded rows: `character` (key `photo` = fixed character reference image, key `look` = fixed-look sentence) and `scene` (keys `s1`-`s5` = scene images); repeat the `look` sentence verbatim in every image and video prompt so the character never drifts. Never select the `media` column unless the teacher asks for a specific file.
 
 Key map: q1 name, q2 likes, q3 place, q4 want, q5 but, q6 feeling, q7 so, q8 finally, q9 final feeling, song, line (character line), dream. Choice keys: style, motion, genre, q3, q6, q9. The value `잘 모르겠어요` or `unsure` means the student chose not to answer.
 
@@ -28,7 +28,7 @@ Key map: q1 name, q2 likes, q3 place, q4 want, q5 but, q6 feeling, q7 so, q8 fin
 
 ## Story confirmation (teacher's edited sentences)
 
-The dashboard's "스토리 다듬기" lets the teacher add to each student sentence, then copy "Claude 검토 요청". When that text or an export with `scenes[].student` / `scenes[].teacher` arrives, review every beat against: student words kept, one visible action, one emotion, 40 characters or fewer, nothing scary or overstimulating, correct particles. Reply per beat with "확정" or one corrected sentence and the reason. Do not rewrite sentences that already pass. After every beat is "확정", produce the outputs below from the teacher sentences.
+The dashboard's "2. 이야기 확정하기" lets the teacher add to each student sentence, then copy "Claude 검토 요청". When that text or an export with `scenes[].student` / `scenes[].teacher` arrives, review every beat against: student words kept, one visible action, one emotion, 40 characters or fewer, nothing scary or overstimulating, correct particles. Reply per beat with "확정" or one corrected sentence and the reason. Do not rewrite sentences that already pass. After every beat is "확정", produce the outputs below from the teacher sentences.
 
 ## Output per student
 

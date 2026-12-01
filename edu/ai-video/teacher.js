@@ -1,9 +1,10 @@
-/* teacher.js — 선생님 대시보드: 학급 로그인, 학생별 자료 모아보기, 프롬프트 복사, 꿈 모음, QR·삭제. */
+/* teacher.js — 선생님 대시보드: 학급 로그인, 고정 인물 현황, 학생별 4단계 제작(고정 인물 → 이야기 → 장면 그림 → PDF),
+   프롬프트 복사, 꿈 모음, QR·삭제. */
 (function () {
   'use strict';
   var esc = AV.esc;
   var $ = function (id) { return document.getElementById(id); };
-  var code = '', pin = '', rows = [], students = [], current = null, mediaCache = {};
+  var code = '', pin = '', rows = [], students = [], current = null, mediaCache = {}, classTitle = '';
 
   if (!AV.ready) { $('notready').classList.remove('hidden'); return; }
 
@@ -36,24 +37,30 @@
     code = pin = ''; showLogin();
   });
   $('refresh').addEventListener('click', function () { load(); });
+  var TABS = ['cast', 'students', 'dreams', 'setup'];
+  function showTab(name) {
+    document.querySelectorAll('[data-tab]').forEach(function (x) { x.setAttribute('aria-selected', String(x.getAttribute('data-tab') === name)); });
+    TABS.forEach(function (t) { $('tab-' + t).classList.toggle('hidden', t !== name); });
+  }
   document.querySelectorAll('[data-tab]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      document.querySelectorAll('[data-tab]').forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
-      ['students', 'dreams', 'setup'].forEach(function (t) { $('tab-' + t).classList.toggle('hidden', t !== b.getAttribute('data-tab')); });
-    });
+    b.addEventListener('click', function () { showTab(b.getAttribute('data-tab')); });
   });
 
   // ---------- 데이터 ----------
   function group(list) {
     var by = {};
     list.forEach(function (r) {
-      var s = by[r.nick] || (by[r.nick] = { nick: r.nick, answers: {}, choices: {}, voices: {}, drawing: null, animated: null, consent: '', helper: false, last: r.created_at });
+      var s = by[r.nick] || (by[r.nick] = { nick: r.nick, answers: {}, choices: {}, voices: {}, drawing: null, animated: null, consent: '', helper: false, last: r.created_at,
+        photo: null, look: '', scenes: {} });
       if (r.kind === 'answer') s.answers[r.key] = r.value;
       else if (r.kind === 'choice') s.choices[r.key] = r.value;
       else if (r.kind === 'voice') s.voices[r.key] = r.id;
       else if (r.kind === 'drawing') s.drawing = r.id;
       else if (r.kind === 'animated') s.animated = { id: r.id, type: r.media_type };
       else if (r.kind === 'profile' && r.key === 'consent') s.consent = r.value;
+      else if (r.kind === 'character' && r.key === 'photo') s.photo = r.has_media ? r.id : null;
+      else if (r.kind === 'character' && r.key === 'look') s.look = r.value;
+      else if (r.kind === 'scene' && r.has_media) s.scenes[r.key] = r.id;
       if (r.by_helper) s.helper = true;
       if (r.created_at > s.last) s.last = r.created_at;
     });
@@ -67,7 +74,8 @@
       rows = res[0] || []; students = group(rows);
       var info = res[1] || {};
       $('classline').innerHTML = '<b>' + esc(info.title || '') + '</b> · 코드 <b>' + esc(code) + '</b> · 학생 ' + students.length + '명 · ' + (info.is_open ? '자료 받는 중' : '<b>닫힘</b>');
-      renderStudents(); renderDreams(); renderSetup(info);
+      classTitle = info.title || '';
+      renderCast(); renderStudents(); renderDreams(); renderSetup(info);
     }).catch(function (e) {
       if (/pin/.test(String(e.message))) { showLogin(); msg($('lmsg'), 'PIN을 다시 넣어 주세요.'); return; }
       $('tab-students').innerHTML = '<p class="err">' + esc(AV.errText(e)) + '</p>';
@@ -107,7 +115,7 @@
   function loadEdits(nick) { try { return JSON.parse(localStorage.getItem(editsKey(nick)) || '[]'); } catch (e) { return []; } }
 
   function storyEditor(scenes) {
-    return '<div class="card"><h2>스토리 다듬기</h2>' +
+    return '<div class="card step"><h2>2. 이야기 확정하기</h2>' +
       '<p class="muted">학생 원문을 보고 보완 문장을 적으세요. 저장하면 아래 모든 프롬프트가 보완 문장으로 바뀝니다. 다 적은 뒤 "Claude 검토 요청"을 복사해 Claude에 붙여 넣고 확정을 받으세요.</p>' +
       scenes.map(function (sc, i) {
         return '<h3>장면 ' + (i + 1) + ' · ' + sc.slot + '</h3>' +
@@ -143,12 +151,17 @@
       '<p class="muted">목소리 동의: ' + (s.consent === 'voice_ok' ? '있음' : '없음 — 실제 목소리 사용 금지') + (s.helper ? ' · 보조선생님 입력 포함' : '') + '</p>' +
       '<div id="drawbox">' + (s.drawing ? '<p class="muted">그림 불러오는 중…</p>' : '<p class="muted">손그림 없음</p>') + '</div>' +
       '<div id="animbox"></div>' +
+      '<p class="progress">' + progressText(s) + '</p>' +
       '<div class="status">' + STATUS.map(function (x) { return '<label><input type="checkbox" data-st="' + x[0] + '"' + (st[x[0]] ? ' checked' : '') + '> ' + x[1] + '</label>'; }).join('') + '</div>' +
       '<p class="muted">고른 것: 스타일 ' + esc(ch[0]) + ' · 움직임 ' + esc(ch[1]) + ' · 노래 ' + esc(ch[2]) + '</p>' +
       '<table class="ans">' + ansRows + '</table><div id="voicebox"></div>' +
       '<button type="button" id="delst" class="block">이 학생 자료 지우기</button></div></div>' +
-      '<div>' + storyEditor(scenes) +
+      '<div>' + stepCharacter(s) + storyEditor(scenes) +
       '<div class="card">' + promptBlock('Claude 검토 요청 (보완 문장 컨펌)', AVP.reviewPrompt(m)) + '</div>' +
+      stepScenes(s, m, scenes) +
+      '<div class="card step"><h2>4. 이야기 책(PDF) 저장</h2><p class="muted">고정 인물과 5장면 그림·문장을 한 장으로 묶습니다. 인쇄 창에서 "PDF로 저장"을 고르세요.</p>' +
+      '<button type="button" id="pdfOne" class="primary block">' + esc(s.nick) + ' 이야기 PDF 저장</button></div>' +
+      '<details class="more"><summary>자세한 프롬프트·과업지시서 (한 장씩 직접 만들 때)</summary>' +
       '<div class="card"><h2>과업지시서 (CapCut·Dreamina)</h2><p class="muted">스토리를 확정한 뒤 복사하거나 .md로 내려받아 Dreamina AI 캔버스나 Claude에 붙여 넣으세요.</p>' +
       '<button type="button" id="dlOrder" class="block">과업지시서 .md 내려받기</button>' +
       promptBlock('과업지시서 전문', AVP.taskOrder(m, ($('classline').textContent || '').split(' · ')[0])) + '</div>' +
@@ -166,7 +179,7 @@
       }).join('') +
       promptBlock('⑤ 노래 — Gemini', AVP.songPrompt(m)) +
       promptBlock('⑥ 내레이션·자막 원고', AVP.narration(m)) +
-      '</div></div></div>';
+      '</div></details></div></div>';
     $('stbody').innerHTML = html;
     bindCopy($('stbody'));
 
@@ -184,6 +197,25 @@
       $('stbody').querySelectorAll('[data-edit]').forEach(function (t) { var i = Number(t.getAttribute('data-edit')); ed[i] = t.value.trim() !== scenes[i].orig ? t.value.trim() : ''; });
       try { localStorage.setItem(editsKey(s.nick), JSON.stringify(ed)); } catch (e) { /* ignore */ }
       renderStudent(s);
+    });
+    $('stbody').querySelectorAll('[data-up]').forEach(function (inp) {
+      inp.addEventListener('change', function () { if (inp.files && inp.files[0]) upload(s, inp.getAttribute('data-up'), inp.files[0]); });
+    });
+    $('saveLook').addEventListener('click', function () {
+      var v = $('look').value.trim();
+      AV.adminSubmit(code, pin, { nick: s.nick, kind: 'character', key: 'look', value: v }).then(function () {
+        s.look = v; renderStudent(s); renderCast(); msg($('refmsg'), '모습을 저장했습니다. 아래 프롬프트에 모두 들어갔습니다.', true);
+      }).catch(function (e) { msg($('refmsg'), AV.errText(e)); });
+    });
+    $('pdfOne').addEventListener('click', function () { printStories([s]); });
+    if (s.photo) getMedia(s.photo).then(function (d) {
+      $('refbox').innerHTML = '<img class="thumb" src="' + d + '" alt="' + esc(s.nick) + ' 학생의 고정 인물 기준 사진">';
+    }).catch(function () { $('refbox').innerHTML = '<p class="err">사진을 불러오지 못했습니다.</p>'; });
+    Object.keys(s.scenes).forEach(function (k) {
+      getMedia(s.scenes[k]).then(function (d) {
+        var el = $('stbody').querySelector('[data-scimg="' + k + '"]');
+        if (el) el.innerHTML = '<img src="' + d + '" alt="' + esc(s.nick) + ' 장면 ' + k.slice(1) + ' 그림">';
+      });
     });
     $('dlOrder').addEventListener('click', function () {
       var a = document.createElement('a');
@@ -215,6 +247,115 @@
         });
       });
     });
+  }
+
+  // ---------- 고정 인물 · 장면 그림 · PDF ----------
+  function progressText(s) {
+    var n = Object.keys(s.scenes).length;
+    return '진행: 고정 인물 ' + (s.photo && s.look ? '✓' : (s.photo || s.look ? '반쯤' : '—')) + ' · 장면 그림 ' + n + '/5';
+  }
+
+  function stepCharacter(s) {
+    return '<div class="card step"><h2>1. 고정 인물 정하기</h2>' +
+      '<p class="muted">캐릭터 그림(또는 손그림) 한 장을 기준 사진으로 올리고, 늘 같아야 하는 모습을 적으세요. 이 문장이 모든 장면 프롬프트에 똑같이 들어가 얼굴·모양이 바뀌지 않습니다.</p>' +
+      '<div id="refbox">' + (s.photo ? '<p class="muted">사진 불러오는 중…</p>' : '<p class="muted">아직 기준 사진이 없습니다.</p>') + '</div>' +
+      '<label class="btn block upl">' + (s.photo ? '기준 사진 바꾸기' : '기준 사진 올리기') + '<input type="file" accept="image/*" data-up="photo" hidden></label>' +
+      '<label for="look">늘 같은 모습 (몸 모양·색·옷·소품)</label>' +
+      '<textarea id="look" maxlength="300" placeholder="예: 분홍 코끼리, 둥근 큰 귀, 노란 리본, 파란 장화">' + esc(s.look) + '</textarea>' +
+      '<button type="button" id="saveLook" class="block">모습 저장</button><div id="refmsg"></div></div>';
+  }
+
+  function stepScenes(s, m, scenes) {
+    return '<div class="card step"><h2>3. 장면 그림 5장 만들고 올리기</h2>' +
+      '<p class="muted">아래 지시문을 복사해 Claude(힉스필드 연결)나 ChatGPT에 붙여 넣고 기준 사진을 함께 첨부하세요. 나온 그림을 장면 칸에 올립니다.</p>' +
+      promptBlock('Claude·힉스필드 한 번에 만들기 (기준 사진 첨부)', AVP.claudeBatchPrompt(m)) +
+      '<div class="scenes">' + scenes.map(function (sc, i) {
+        var k = 's' + (i + 1), has = !!s.scenes[k];
+        return '<div class="scene"><b>장면 ' + (i + 1) + ' · ' + esc(sc.slot) + '</b>' +
+          '<div class="scimg" data-scimg="' + k + '">' + (has ? '<span class="muted">불러오는 중…</span>' : '<span class="muted">아직 없음</span>') + '</div>' +
+          '<p>' + esc(sc.text) + '</p>' +
+          '<label class="btn block upl">' + (has ? '다시 올리기' : '그림 올리기') + '<input type="file" accept="image/*" data-up="' + k + '" hidden></label></div>';
+      }).join('') + '</div><div id="scmsg"></div></div>';
+  }
+
+  function upload(s, key, file) {
+    var box = key === 'photo' ? $('refmsg') : $('scmsg');
+    box.innerHTML = '<p class="muted">올리는 중…</p>';
+    AV.shrinkImage(file, 1280).then(function (d) {
+      if (d.length > AV.MAX_MEDIA) throw new Error('too_big');
+      return AV.adminSubmit(code, pin, { nick: s.nick, kind: key === 'photo' ? 'character' : 'scene', key: key, media: d }).then(function (id) {
+        mediaCache[id] = d;
+        if (key === 'photo') s.photo = id; else s.scenes[key] = id;
+        renderStudent(s); renderCast();
+      });
+    }).catch(function (e) { msg(box, /too_big/.test(String(e.message)) ? '사진이 너무 큽니다. 다른 사진을 골라 주세요.' : AV.errText(e)); });
+  }
+
+  function renderCast() {
+    var box = $('tab-cast');
+    var ready = students.filter(function (s) { return s.photo && s.look; }).length;
+    box.innerHTML = '<div class="card"><h2>고정 인물 ' + students.length + '명</h2>' +
+      '<p class="muted">학생 한 명에 인물 한 명입니다. 학생이 들어오면 칸이 생기고, 학생 자료를 지우면 칸도 사라집니다. 아직 입장하지 않은 학생은 여기서 먼저 추가할 수 있습니다.</p>' +
+      '<div class="row"><input id="newNick" type="text" maxlength="20" placeholder="학생 별명" aria-label="추가할 학생 별명"><button type="button" id="addNick">학생 추가</button></div><div id="addmsg"></div>' +
+      (students.length ? '<p class="muted">준비 완료(사진+모습): ' + ready + ' / ' + students.length + '</p>' +
+        '<button type="button" id="pdfAll" class="primary block">전체 ' + students.length + '명 이야기 PDF 저장</button>' : '') + '</div>' +
+      '<div class="cast">' + students.map(function (s, i) {
+        return '<button type="button" class="castcard" data-go="' + i + '">' +
+          '<span class="castimg" data-castimg="' + i + '">' + (s.photo ? '' : '<span class="muted">사진 없음</span>') + '</span>' +
+          '<b>' + esc(s.nick) + '</b><span class="muted">' + esc(progressText(s).replace('진행: ', '')) + '</span></button>';
+      }).join('') + '</div>';
+    $('addNick').addEventListener('click', function () {
+      var v = $('newNick').value.trim();
+      if (!v) { msg($('addmsg'), '별명을 넣어 주세요.'); return; }
+      if (students.some(function (s) { return s.nick === v; })) { msg($('addmsg'), '이미 있는 별명입니다.'); return; }
+      AV.adminSubmit(code, pin, { nick: v, kind: 'character', key: 'look', value: '' }).then(load).catch(function (e) { msg($('addmsg'), AV.errText(e)); });
+    });
+    if ($('pdfAll')) $('pdfAll').addEventListener('click', function () { printStories(students); });
+    box.querySelectorAll('[data-go]').forEach(function (b) {
+      b.addEventListener('click', function () { current = students[Number(b.getAttribute('data-go'))]; showTab('students'); renderStudents(); });
+    });
+    students.forEach(function (s, i) {
+      if (s.photo) getMedia(s.photo).then(function (d) {
+        var el = box.querySelector('[data-castimg="' + i + '"]');
+        if (el) el.innerHTML = '<img src="' + d + '" alt="">';
+      });
+    });
+  }
+
+  function storyPage(s) {
+    s.edits = loadEdits(s.nick);
+    var m = AVP.model(s), sc = AVP.scenes(m), st = {};
+    try { st = JSON.parse(localStorage.getItem(statusKey(s.nick)) || '{}'); } catch (e) { /* ignore */ }
+    var ref = s.photo || s.drawing, refSrc = ref && mediaCache[ref];
+    var n = Object.keys(s.scenes).length;
+    var steps = ['고정 인물 ' + (s.photo && s.look ? '완료' : '미완'), '이야기 ' + (s.edits.some(Boolean) ? '선생님 보완' : '학생 원문'), '장면 그림 ' + n + '/5']
+      .concat(STATUS.map(function (x) { return x[1] + (st[x[0]] ? ' ✓' : ' —'); }));
+    return '<section class="pbook"><div class="phead"><h1>' + esc(m.name) + '의 이야기</h1>' +
+      '<p class="psmall">' + esc(classTitle) + ' · 별명 ' + esc(s.nick) + ' · ' + new Date().toISOString().slice(0, 10) + '</p></div>' +
+      '<div class="pref">' + (refSrc ? '<img src="' + refSrc + '" alt="">' : '<div class="pempty">기준 사진 없음</div>') +
+      '<div><h2>고정 인물' + (s.photo ? '' : ' (손그림)') + '</h2><p>' + esc(m.look || '모습 설명 없음') + '</p>' +
+      '<p class="psmall">스타일 ' + esc(m.style.label) + ' · 장소 ' + esc(m.place ? m.place.label : '-') + (m.likes ? ' · 좋아하는 것 ' + esc(m.likes) : '') + '</p></div></div>' +
+      '<div class="pscenes">' + sc.map(function (x, i) {
+        var id = s.scenes['s' + (i + 1)], src = id && mediaCache[id];
+        return '<figure>' + (src ? '<img src="' + src + '" alt="">' : '<div class="pempty">장면 ' + (i + 1) + ' 그림 없음</div>') +
+          '<figcaption><b>' + (i + 1) + '. ' + esc(x.slot) + '</b> ' + esc(x.text) +
+          (x.orig !== x.text ? '<br><span class="psmall">학생 원문: ' + esc(x.orig) + '</span>' : '') + '</figcaption></figure>';
+      }).join('') + '</div>' +
+      '<p class="psmall">제작 과정: ' + esc(steps.join(' · ')) + '</p></section>';
+  }
+
+  function printStories(list) {
+    var area = $('printArea'), jobs = [];
+    list.forEach(function (s) {
+      [s.photo || s.drawing].concat([1, 2, 3, 4, 5].map(function (i) { return s.scenes['s' + i]; }))
+        .forEach(function (id) { if (id) jobs.push(getMedia(id).catch(function () { return null; })); });
+    });
+    Promise.all(jobs).then(function () {
+      area.innerHTML = list.map(storyPage).join('');
+      return Promise.all([].slice.call(area.querySelectorAll('img')).map(function (im) {
+        return im.complete ? 1 : new Promise(function (r) { im.onload = im.onerror = r; });
+      }));
+    }).then(function () { window.print(); });
   }
 
   function bindCopy(root) {
