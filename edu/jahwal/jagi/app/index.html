@@ -141,8 +141,8 @@ function render(){
 }
 function navState(){
   const id=steps[cur];$('#prev').style.visibility=cur?'visible':'hidden';
-  $('#next').textContent=id==='intro'?'시작하기 →':id==='col'?'완성 보기 →':id==='fin'?'끝':'다음 →';
-  $('#next').disabled=id==='fin';
+  $('#next').textContent=id==='intro'?'시작하기 →':id==='col'?'완성 보기 →':id==='fin'?'우리 사업단 브랜드 →':'다음 →';
+  $('#next').disabled=false;
   const c=$('#cnt');
   if(c&&id==='kw')c.textContent=S.kw.length<3?`${S.kw.length} / 3 · ${3-S.kw.length}개 더 누르세요`:'3개 다 골랐어요 👍 다음을 누르세요';
   if(c&&id==='col')c.textContent=S.col.length<2?`${S.col.length} / 2 · ${2-S.col.length}개 더 누르세요`:'2개 다 골랐어요 👍';
@@ -260,6 +260,7 @@ async function saveImg(c,name){await new Promise(r=>setTimeout(r,250));c.toBlob(
   $('#saveimg').src=c.toDataURL('image/png');$('#saveov').style.display='flex'},'image/png')}
 
 $('#next').onclick=()=>{const id=steps[cur];
+  if(id==='fin'){location.href='https://www.nedabah.org/edu/jahwal/jagi/team/';return}
   if(id==='kw'&&S.kw.length<3){toast(`${3-S.kw.length}개 더 눌러 주세요`);return}
   if(id==='col'&&S.col.length<2){toast(`색을 ${2-S.col.length}개 더 눌러 주세요`);return}
   if(id==='name'&&!S.name){toast('작가 이름을 골라 주세요');return}

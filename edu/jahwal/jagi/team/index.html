@@ -112,6 +112,7 @@ const COL=[['백자 흰색','#F3EFE6','깨끗함'],['분청 회백색','#CFC8B8'
 const steps=['intro','kw','sen','rem','col','nick','board'];
 let cur=0,S={kw:[],sen:'',rem:'',col:'',nick:''};
 try{const o=JSON.parse(localStorage.getItem('jagi-team-'+ROOM)||'null');if(o){S=o.S;if(o.sent)cur=6}}catch(e){}
+try{if(!S.nick){const p=JSON.parse(localStorage.getItem('jagi-profile')||'null');const n=p&&(p.name||(p.S&&p.S.name));if(n)S.nick=String(n).replace(/\s*작가$/,'').slice(0,10)}}catch(e){}
 function save(sent){try{localStorage.setItem('jagi-team-'+ROOM,JSON.stringify({S,sent:!!sent}))}catch(e){}}
 function toast(t){const e=$('#toast');e.innerHTML=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)}
 // build
