@@ -152,7 +152,11 @@
       '<div id="drawbox">' + (s.drawing ? '<p class="muted">그림 불러오는 중…</p>' : '<p class="muted">손그림 없음</p>') + '</div>' +
       '<div id="animbox"></div>' +
       '<p class="progress">' + progressText(s) + '</p>' +
-      '<div class="status">' + STATUS.map(function (x) { return '<label><input type="checkbox" data-st="' + x[0] + '"' + (st[x[0]] ? ' checked' : '') + '> ' + x[1] + '</label>'; }).join('') + '</div>' +
+      '<div class="status">' + STATUS.map(function (x) {
+        var auto = x[0] === 'char' ? !!s.photo : x[0] === 'img' ? Object.keys(s.scenes).length === 5 : null;
+        return auto === null ? '<label><input type="checkbox" data-st="' + x[0] + '"' + (st[x[0]] ? ' checked' : '') + '> ' + x[1] + '</label>'
+          : '<label><input type="checkbox" disabled' + (auto ? ' checked' : '') + '> ' + x[1] + ' (자동)</label>';
+      }).join('') + '</div>' +
       '<p class="muted">고른 것: 스타일 ' + esc(ch[0]) + ' · 움직임 ' + esc(ch[1]) + ' · 노래 ' + esc(ch[2]) + '</p>' +
       '<table class="ans">' + ansRows + '</table><div id="voicebox"></div>' +
       '<button type="button" id="delst" class="block">이 학생 자료 지우기</button></div></div>' +
@@ -328,8 +332,9 @@
     try { st = JSON.parse(localStorage.getItem(statusKey(s.nick)) || '{}'); } catch (e) { /* ignore */ }
     var ref = s.photo || s.drawing, refSrc = ref && mediaCache[ref];
     var n = Object.keys(s.scenes).length;
-    var steps = ['고정 인물 ' + (s.photo && s.look ? '완료' : '미완'), '이야기 ' + (s.edits.some(Boolean) ? '선생님 보완' : '학생 원문'), '장면 그림 ' + n + '/5']
-      .concat(STATUS.map(function (x) { return x[1] + (st[x[0]] ? ' ✓' : ' —'); }));
+    // 캐릭터·장면 이미지는 올린 파일로 자동 판단하고, 나머지(영상·노래·편집)만 선생님 체크를 씁니다
+    var steps = ['고정 인물 ' + (s.photo && s.look ? '✓' : '—'), '이야기 ' + (s.edits.some(Boolean) ? '선생님 보완' : '학생 원문'), '장면 그림 ' + n + '/5']
+      .concat(STATUS.filter(function (x) { return x[0] !== 'char' && x[0] !== 'img'; }).map(function (x) { return x[1] + (st[x[0]] ? ' ✓' : ' —'); }));
     return '<section class="pbook"><div class="phead"><h1>' + esc(m.name) + '의 이야기</h1>' +
       '<p class="psmall">' + esc(classTitle) + ' · 별명 ' + esc(s.nick) + ' · ' + new Date().toISOString().slice(0, 10) + '</p></div>' +
       '<div class="pref">' + (refSrc ? '<img src="' + refSrc + '" alt="">' : '<div class="pempty">기준 사진 없음</div>') +
