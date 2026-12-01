@@ -99,6 +99,7 @@
     var list = [];
     if (day === 1) {
       list.push(stepDrawing);
+      list.push(stepFaces);
       list.push(function (box) { stepChoice(box, 'style', '어떤 느낌으로 바꿀까?', 'STYLES'); });
     }
     qs.forEach(function (q) {
@@ -112,6 +113,7 @@
       list.push(function (box) { stepChoice(box, 'genre', '어떤 노래가 좋아?', 'GENRES'); });
       list.push(function (box) { stepAnswer(box, { key: 'song', text: '노래에 넣고 싶은 말이 있어?', hint: '예: 뿌뿌야 같이 놀자' }); });
       list.push(function (box) { stepAnswer(box, { key: 'line', text: '주인공이 하는 말을 한마디 해 줄래?', hint: '예: 안녕! 나는 뿌뿌야', voiceFirst: true }); });
+      list.push(stepAiScenes);
     }
     if (day === 4) {
       list.push(function (box) { stepAnswer(box, AV.DREAM); });
@@ -158,6 +160,75 @@
         var pv = box.querySelector('#pv'); pv.src = dataUrl; pv.classList.remove('hidden');
         status(st, send('drawing', 'main', '', dataUrl), '그림을 보냈어요!');
       }).catch(function () { st.innerHTML = '<p class="err">사진을 읽지 못했어요. 다시 찍어 주세요.</p>'; });
+    });
+  }
+
+  // 같은 친구의 표정 그림 (선택). 영상에서 장면 기분에 맞게 바뀝니다.
+  function stepFaces(box) {
+    var FACES = [['happy', '기쁜 얼굴'], ['sad', '슬픈 얼굴']];
+    box.innerHTML = qHead('표정 그림도 찍어요') +
+      '<p class="muted">같은 친구를 기쁜 얼굴, 슬픈 얼굴로 한 장씩 더 그려서 찍어요. 안 해도 괜찮아요. 흰 종이에 진하게 그리면 영상에서 예쁘게 오려져요.</p>' +
+      FACES.map(function (f) {
+        return '<label class="btn block" for="face_' + f[0] + '">' + f[1] + ' 찍기</label>' +
+          '<input id="face_' + f[0] + '" type="file" accept="image/*" capture="environment" class="hidden" data-face="' + f[0] + '">' +
+          '<img class="preview hidden" data-pv="' + f[0] + '" alt="' + f[1] + ' 그림 미리보기">';
+      }).join('') + '<div id="st"></div>';
+    bindListen(box);
+    box.querySelectorAll('[data-face]').forEach(function (inp) {
+      inp.addEventListener('change', function () {
+        var f = inp.files && inp.files[0], k = inp.getAttribute('data-face'), st = box.querySelector('#st');
+        if (!f) return;
+        AV.shrinkImage(f).then(function (dataUrl) {
+          var pv = box.querySelector('[data-pv="' + k + '"]'); pv.src = dataUrl; pv.classList.remove('hidden');
+          status(st, send('drawing', k, '', dataUrl), '표정 그림을 보냈어요!');
+        }).catch(function () { st.innerHTML = '<p class="err">사진을 읽지 못했어요. 다시 찍어 주세요.</p>'; });
+      });
+    });
+  }
+
+  // (선택) Gemini 로 만든 장면 그림 보내기 — 만 14세 이상, 보호자 동의, 내 구글 계정이 있는 학생만
+  function stepAiScenes(box) {
+    var name = getDraft('q1') || '내 친구';
+    var said = function (k) { var v = getDraft(k); return v && v !== AV.UNSURE ? v : ''; };
+    var place = AV.find('PLACES', getDraft('q3'));
+    var ga = AV.josa(name, '이/가'), reul = AV.josa(name, '을/를');
+    var beats = [
+      ga + (place ? ' ' + place.label + '에 있는 모습' : ' 웃으며 인사하는 모습') + (said('q2') ? ', 옆에 ' + said('q2') : ''),
+      ga + ' 하고 싶은 것을 생각하는 모습' + (said('q4') ? ': ' + said('q4') : ''),
+      said('q5') ? name + '에게 생긴 일: ' + said('q5') : ga + ' 조금 속상한 모습',
+      said('q7') ? reul + ' 도와준 일: ' + said('q7') : reul + ' 친구가 도와주는 모습',
+      said('q8') ? '마지막: ' + said('q8') : ga + ' 기뻐하는 모습'
+    ];
+    var prompt = function (b) { return '첨부한 그림 속 친구를 모양과 색 그대로 써서, 이 장면을 그려 줘: ' + b + '. 단순한 색, 부드러운 느낌, 글자 없이, 가로 그림(16:9).'; };
+    box.innerHTML = qHead('AI로 그린 장면 그림 보내기') +
+      '<p class="muted"><b>안 해도 돼요.</b> 선생님이 막대 인형극으로 영상을 만들어 줘요. ' +
+      '내 구글 계정으로 Gemini를 쓰는 친구만 해요(만 14세 이상, 보호자 동의). 얼굴 사진은 올리지 않아요.</p>' +
+      '<ol class="muted"><li>Gemini 앱을 열어요.</li><li>내 손그림 사진을 첨부해요.</li><li>아래 "복사"를 눌러 붙여 넣어요.</li><li>나온 그림을 저장하고 여기서 보내요.</li></ol>' +
+      '<a class="btn block" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini 열기</a>' +
+      beats.map(function (b, i) {
+        return '<h3>장면 ' + (i + 1) + '</h3><p>' + esc(b) + '</p>' +
+          '<div class="row"><button type="button" data-copy="' + i + '">문장 복사</button>' +
+          '<label class="btn primary" for="ai' + (i + 1) + '">그림 보내기</label></div>' +
+          '<input id="ai' + (i + 1) + '" type="file" accept="image/*" class="hidden" data-ai="' + (i + 1) + '">' +
+          '<img class="preview hidden" data-aipv="' + (i + 1) + '" alt="장면 ' + (i + 1) + ' 그림 미리보기">';
+      }).join('') + '<div id="st"></div>';
+    bindListen(box);
+    box.querySelectorAll('[data-copy]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var t = prompt(beats[Number(b.getAttribute('data-copy'))]);
+        (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = '복사했어요'; })
+          .catch(function () { window.prompt('길게 눌러 복사해요', t); });
+      });
+    });
+    box.querySelectorAll('[data-ai]').forEach(function (inp) {
+      inp.addEventListener('change', function () {
+        var f = inp.files && inp.files[0], k = inp.getAttribute('data-ai'), st = box.querySelector('#st');
+        if (!f) return;
+        AV.shrinkImage(f).then(function (dataUrl) {
+          var pv = box.querySelector('[data-aipv="' + k + '"]'); pv.src = dataUrl; pv.classList.remove('hidden');
+          status(st, send('drawing', 'ai' + k, '', dataUrl), '장면 ' + k + ' 그림을 보냈어요!');
+        }).catch(function () { st.innerHTML = '<p class="err">사진을 읽지 못했어요.</p>'; });
+      });
     });
   }
 
