@@ -26,6 +26,10 @@ Key map: q1 name, q2 likes, q3 place, q4 want, q5 but, q6 feeling, q7 so, q8 fin
 - Korean particles follow the final consonant of the inserted word (이/가, 은/는, 을/를).
 - Write user-facing output in Korean.
 
+## Story confirmation (teacher's edited sentences)
+
+The dashboard's "스토리 다듬기" lets the teacher add to each student sentence, then copy "Claude 검토 요청". When that text or an export with `scenes[].student` / `scenes[].teacher` arrives, review every beat against: student words kept, one visible action, one emotion, 40 characters or fewer, nothing scary or overstimulating, correct particles. Reply per beat with "확정" or one corrected sentence and the reason. Do not rewrite sentences that already pass. After every beat is "확정", produce the outputs below from the teacher sentences.
+
 ## Output per student
 
 1. 5칸 이야기 table (beat, narration sentence, source answer key)

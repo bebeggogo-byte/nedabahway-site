@@ -103,7 +103,24 @@
   var STATUS = [['char', '캐릭터'], ['img', '장면 이미지 5'], ['vid', '장면 영상 5'], ['song', '노래'], ['edit', '편집 완료']];
   function statusKey(nick) { return 'av:status:' + code + ':' + nick; }
 
+  function editsKey(nick) { return 'av:edits:' + code + ':' + nick; }
+  function loadEdits(nick) { try { return JSON.parse(localStorage.getItem(editsKey(nick)) || '[]'); } catch (e) { return []; } }
+
+  function storyEditor(scenes) {
+    return '<div class="card"><h2>스토리 다듬기</h2>' +
+      '<p class="muted">학생 원문을 보고 보완 문장을 적으세요. 저장하면 아래 모든 프롬프트가 보완 문장으로 바뀝니다. 다 적은 뒤 "Claude 검토 요청"을 복사해 Claude에 붙여 넣고 확정을 받으세요.</p>' +
+      scenes.map(function (sc, i) {
+        return '<h3>장면 ' + (i + 1) + ' · ' + sc.slot + '</h3>' +
+          '<p class="muted">학생 원문: ' + esc(sc.orig) + '</p>' +
+          '<textarea data-edit="' + i + '" maxlength="120">' + esc(sc.text) + '</textarea>' +
+          '<p class="muted" data-len="' + i + '">' + sc.text.length + '자</p>' +
+          '<ul class="muted">' + AVP.guide(i).map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul>';
+      }).join('') +
+      '<div class="row"><button type="button" id="saveEdits" class="primary">보완 문장 저장</button><button type="button" id="resetEdits">학생 원문으로 되돌리기</button></div></div>';
+  }
+
   function renderStudent(s) {
+    s.edits = loadEdits(s.nick);
     var m = AVP.model(s), sc = AVP.scenePrompts(m), scenes = AVP.scenes(m);
     var st = {}; try { st = JSON.parse(localStorage.getItem(statusKey(s.nick)) || '{}'); } catch (e) { /* ignore */ }
     var qLabel = {}; AV.QUESTIONS.forEach(function (q) { qLabel[q.key] = q.text; });
@@ -112,7 +129,7 @@
       var v = s.answers[k] != null ? s.answers[k] : s.choices[k];
       if (v == null && !s.voices[k]) return '';
       var shown = v;
-      ['PLACES', 'FEELINGS'].forEach(function (l) { var o = AV.find(l, v); if (o) shown = o.label; });
+      ['PLACES', 'FEELINGS', 'STORY_TYPES'].forEach(function (l) { var o = AV.find(l, v); if (o) shown = o.label; });
       if (v === 'unsure') shown = AV.UNSURE;
       return '<tr><th>' + esc(qLabel[k]) + '</th><td>' + esc(shown || '') + (s.voices[k] ? ' <button type="button" class="listen" data-voice="' + s.voices[k] + '" data-name="' + esc(s.nick + '_' + k) + '">목소리</button>' : '') + '</td></tr>';
     }).join('');
@@ -130,7 +147,9 @@
       '<p class="muted">고른 것: 스타일 ' + esc(ch[0]) + ' · 움직임 ' + esc(ch[1]) + ' · 노래 ' + esc(ch[2]) + '</p>' +
       '<table class="ans">' + ansRows + '</table><div id="voicebox"></div>' +
       '<button type="button" id="delst" class="block">이 학생 자료 지우기</button></div></div>' +
-      '<div><div class="card"><h2>제작 순서</h2>' +
+      '<div>' + storyEditor(scenes) +
+      '<div class="card">' + promptBlock('Claude 검토 요청 (보완 문장 컨펌)', AVP.reviewPrompt(m)) + '</div>' +
+      '<div class="card"><h2>제작 순서</h2>' +
       '<p class="muted">① 손그림 내려받기 → ② ChatGPT에 그림 첨부 + 캐릭터 프롬프트 → ③ 캐릭터를 첨부해 장면 이미지 5장 → ④ 각 장면 이미지를 Sora·Veo에 넣고 영상 프롬프트 → ⑤ Gemini로 노래 → ⑥ CapCut·Vrew로 합치고 내레이션 → ⑦ 파일 이름을 "01_' + esc(s.nick) + '.mp4" 처럼 저장해 상영 모드에서 재생</p>' +
       promptBlock('5칸 이야기 (학생 말 그대로)', AVP.story5(m)) +
       promptBlock('총괄 프롬프트 — ChatGPT·Gemini에 한 번에 (사례 8 방식)', AVP.masterPrompt(m)) +
@@ -152,6 +171,20 @@
         st[c.getAttribute('data-st')] = c.checked;
         try { localStorage.setItem(statusKey(s.nick), JSON.stringify(st)); } catch (e) { /* ignore */ }
       });
+    });
+    $('stbody').querySelectorAll('[data-edit]').forEach(function (t) {
+      t.addEventListener('input', function () { $('stbody').querySelector('[data-len="' + t.getAttribute('data-edit') + '"]').textContent = t.value.length + '자' + (t.value.length > 40 ? ' (40자 넘음)' : ''); });
+    });
+    $('saveEdits').addEventListener('click', function () {
+      var ed = [];
+      $('stbody').querySelectorAll('[data-edit]').forEach(function (t) { var i = Number(t.getAttribute('data-edit')); ed[i] = t.value.trim() !== scenes[i].orig ? t.value.trim() : ''; });
+      try { localStorage.setItem(editsKey(s.nick), JSON.stringify(ed)); } catch (e) { /* ignore */ }
+      renderStudent(s);
+    });
+    $('resetEdits').addEventListener('click', function () {
+      if (!confirm('보완 문장을 지우고 학생 원문으로 되돌릴까요?')) return;
+      try { localStorage.removeItem(editsKey(s.nick)); } catch (e) { /* ignore */ }
+      renderStudent(s);
     });
     $('delst').addEventListener('click', function () {
       if (!confirm(s.nick + ' 학생의 자료를 모두 지울까요? 되돌릴 수 없습니다.')) return;
@@ -224,7 +257,11 @@
     });
     $('export').addEventListener('click', function () {
       var data = { class: info.title, code: code, exported_at: new Date().toISOString(),
-        students: students.map(function (s) { var m = AVP.model(s); return { nick: s.nick, voice_consent: s.consent === 'voice_ok', answers: s.answers, choices: s.choices, story5: AVP.story5(m) }; }) };
+        students: students.map(function (s) {
+          s.edits = loadEdits(s.nick); var m = AVP.model(s);
+          return { nick: s.nick, voice_consent: s.consent === 'voice_ok', answers: s.answers, choices: s.choices,
+            scenes: AVP.scenes(m).map(function (x) { return { beat: x.slot, student: x.orig, teacher: x.text }; }) };
+        }) };
       var a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
       a.download = 'aivideo-' + code + '.json'; a.click();

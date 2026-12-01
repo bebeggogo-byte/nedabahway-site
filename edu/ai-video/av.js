@@ -73,12 +73,18 @@ window.AV = (function () {
     { id: 'happy', label: '신나요' }, { id: 'proud', label: '뿌듯해요' }, { id: 'calm', label: '편안해요' },
     { id: 'sad', label: '속상해요' }, { id: 'scared', label: '무서워요' }, { id: 'stuck', label: '답답해요' }
   ];
+  var STORY_TYPES = [
+    { id: 'friend', label: '친구 이야기', en: 'a warm story about friendship' },
+    { id: 'adventure', label: '모험 이야기', en: 'a small gentle adventure' },
+    { id: 'funny', label: '웃긴 이야기', en: 'a light funny story' }
+  ];
   var UNSURE = '잘 모르겠어요';
 
   // 9개 질문 → 5칸 서사 (누가 → 원하는 것 → 그런데 → 그래서 → 마침내)
   var QUESTIONS = [
     { key: 'q1', day: 1, text: '이 그림은 누구야? 이름을 지어 줄래?', hint: '예: 분홍 코끼리 뿌뿌', slot: 'who' },
     { key: 'q2', day: 1, text: '이 친구는 무엇을 좋아해?', hint: '예: 바나나, 노래', slot: 'who' },
+    { key: 'q0', day: 2, text: '어떤 이야기를 만들고 싶어?', choices: 'STORY_TYPES', slot: 'type' },
     { key: 'q3', day: 2, text: '이 친구는 어디에 살아?', choices: 'PLACES', slot: 'who' },
     { key: 'q4', day: 2, text: '이 친구가 정말 하고 싶은 건 뭐야?', hint: '예: 친구랑 놀고 싶어', slot: 'want' },
     { key: 'q5', day: 2, text: '그런데 어떤 일이 생겼어?', hint: '예: 비가 왔어', slot: 'but' },
@@ -89,7 +95,7 @@ window.AV = (function () {
   ];
   var DREAM = { key: 'dream', day: 4, text: '나의 꿈은 무엇이야?', hint: '예: 빵 만드는 사람' };
 
-  var LISTS = { STYLES: STYLES, MOTIONS: MOTIONS, PLACES: PLACES, GENRES: GENRES, FEELINGS: FEELINGS };
+  var LISTS = { STYLES: STYLES, MOTIONS: MOTIONS, PLACES: PLACES, GENRES: GENRES, FEELINGS: FEELINGS, STORY_TYPES: STORY_TYPES };
   function find(listName, id) {
     var l = LISTS[listName] || [];
     for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i];
@@ -134,7 +140,7 @@ window.AV = (function () {
 
   return {
     ready: ready, esc: esc, rpc: rpc, errText: errText, josa: josa, find: find,
-    STYLES: STYLES, MOTIONS: MOTIONS, PLACES: PLACES, GENRES: GENRES, FEELINGS: FEELINGS, UNSURE: UNSURE,
+    STYLES: STYLES, MOTIONS: MOTIONS, STORY_TYPES: STORY_TYPES, PLACES: PLACES, GENRES: GENRES, FEELINGS: FEELINGS, UNSURE: UNSURE,
     QUESTIONS: QUESTIONS, DREAM: DREAM, LISTS: LISTS,
     blobToDataUrl: blobToDataUrl, shrinkImage: shrinkImage, speak: speak,
     MAX_MEDIA: 4000000, // data URL 길이 기준 (서버 한도 6,000,000)

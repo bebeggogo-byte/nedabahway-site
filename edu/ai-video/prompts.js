@@ -23,7 +23,8 @@ window.AVP = (function () {
     return {
       nick: st.nick, name: name, likes: said(a.q2), place: place, want: said(a.q4), but: said(a.q5),
       so: said(a.q7), fin: said(a.q8), f1: f1, f2: f2, style: style, motion: motion, genre: genre,
-      song: said(a.song), line: said(a.line), dream: said(a.dream)
+      song: said(a.song), line: said(a.line), dream: said(a.dream),
+      storyType: opt('STORY_TYPES', c.q0), edits: st.edits || []
     };
   }
 
@@ -37,13 +38,39 @@ window.AVP = (function () {
     var s3 = '그런데 ' + (sentence(m.but) || TODO) + (m.f1 ? ' ' + J(n, '은/는') + ' 마음이 ' + m.f1.label + '.' : '');
     var s4 = '그래서 ' + (sentence(m.so) || TODO);
     var s5 = '마침내 ' + (sentence(m.fin) || TODO) + (m.f2 ? ' 지금 ' + J(n, '은/는') + ' ' + m.f2.label + '.' : '');
-    return [
+    var list = [
       { slot: '누가', text: s1, act: m.motion.en, en: 'introduce the character in its home' },
       { slot: '원하는 것', text: s2, act: 'looks up with hopeful eyes, thinking about a wish', en: 'the character wishes for something' },
       { slot: '그런데', text: s3, act: 'pauses and looks a little worried, then takes a breath', en: 'a small problem happens (keep it gentle, not scary)' },
       { slot: '그래서', text: s4, act: 'tries again with help, moving slowly and carefully', en: 'the character tries to solve it, maybe with a friend' },
       { slot: '마침내', text: s5, act: m.motion.en + ', surrounded by soft light', en: 'happy ending' }
     ];
+    // 선생님이 보완한 문장이 있으면 그 문장으로 모든 프롬프트를 만듭니다. 학생 원문은 orig 에 남깁니다.
+    list.forEach(function (s, i) { s.orig = s.text; if (m.edits && m.edits[i]) s.text = m.edits[i]; });
+    if (m.storyType) list.forEach(function (s) { s.en += '; overall tone: ' + m.storyType.en; });
+    return list;
+  }
+
+  // 문장마다 보완 가이드: 무엇을 넣으면 화면으로 만들기 쉬운지
+  var GUIDE = [
+    ['주인공 이름을 문장 맨 앞에 둡니다.', '어디인지 보이는 장소 하나(바다, 숲, 학교)를 넣습니다.', '좋아하는 것을 화면에 보이는 물건으로 바꿉니다. 예: 노래 → 노래하는 마이크'],
+    ['하고 싶은 것을 학생 말 그대로 따옴표 안에 둡니다.', '그 마음이 보이는 행동 하나를 덧붙입니다. 예: 창밖을 바라봐요.'],
+    ['무슨 일이 생겼는지 눈에 보이는 사건 하나로 씁니다. 예: 비가 와요, 길을 잃어요.', '무섭거나 다치는 장면은 부드럽게 바꿉니다.', '감정은 한 가지만 씁니다.'],
+    ['누가, 무엇으로 도와줬는지 씁니다.', '움직임 동사 하나를 넣습니다. 예: 우산을 씌워 줘요.'],
+    ['처음 하고 싶던 것이 이루어지는 장면으로 끝냅니다.', '마지막 감정을 한 가지로 씁니다.', '주인공 대사가 있으면 여기에 넣습니다.']
+  ];
+  var COMMON = ['학생이 한 말은 지우거나 바꾸지 않습니다. 덧붙이기만 합니다.', '한 문장은 40자 안쪽, 한 장면에 행동 하나.', '학생에게 "이렇게 바꿔도 될까?" 하고 읽어 주고 고개를 끄덕이면 확정합니다.'];
+
+  function guide(i) { return GUIDE[i].concat(COMMON); }
+
+  // 선생님 보완 문장 → Claude 컨펌 요청
+  function reviewPrompt(m) {
+    var sc = scenes(m);
+    return '특수학급 AI 영상 수업의 스토리 검토를 부탁해. 학생 "' + m.nick.trim() + '"의 원래 문장과 선생님이 보완한 문장이야.\n' +
+      '각 장면마다 확인해 줘: (1) 학생 말이 빠지거나 바뀌지 않았나 (2) 화면으로 보이는 행동이 하나 있나 (3) 감정은 하나인가 (4) 40자 안쪽인가 (5) 무섭거나 자극적인 표현이 없나 (6) 조사(이/가, 은/는, 을/를)가 맞나.\n' +
+      '통과는 "확정", 고칠 곳은 고친 문장 하나만 제안해 줘. 학생 말을 더 멋지게 바꾸지는 마.\n' +
+      (m.storyType ? '학생이 원한 이야기: ' + m.storyType.label + '\n' : '') + '\n' +
+      sc.map(function (s, i) { return (i + 1) + '. [' + s.slot + ']\n   학생 원문: ' + s.orig + '\n   보완 문장: ' + s.text; }).join('\n');
   }
 
   function story5(m) {
@@ -129,6 +156,6 @@ window.AVP = (function () {
       'Do not regenerate or modify any area outside the title band. Poster ratio 2:3.';
   }
 
-  return { model: model, higgsfieldScene: higgsfieldScene, posterPrompt: posterPrompt, elementTag: elementTag, scenes: scenes, story5: story5, characterPrompt: characterPrompt, scenePrompts: scenePrompts,
+  return { model: model, guide: guide, reviewPrompt: reviewPrompt, higgsfieldScene: higgsfieldScene, posterPrompt: posterPrompt, elementTag: elementTag, scenes: scenes, story5: story5, characterPrompt: characterPrompt, scenePrompts: scenePrompts,
     songPrompt: songPrompt, masterPrompt: masterPrompt, narration: narration, dreamsPrompt: dreamsPrompt, TODO: TODO };
 })();
