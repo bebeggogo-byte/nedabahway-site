@@ -51,11 +51,11 @@
     var by = {};
     list.forEach(function (r) {
       var s = by[r.nick] || (by[r.nick] = { nick: r.nick, answers: {}, choices: {}, voices: {}, drawing: null, animated: null, consent: '', helper: false, last: r.created_at,
-        photo: null, look: '', scenes: {} });
+        photo: null, look: '', scenes: {}, faces: {} });
       if (r.kind === 'answer') s.answers[r.key] = r.value;
       else if (r.kind === 'choice') s.choices[r.key] = r.value;
       else if (r.kind === 'voice') s.voices[r.key] = r.id;
-      else if (r.kind === 'drawing') s.drawing = r.id;
+      else if (r.kind === 'drawing' && r.has_media) { s.faces[r.key || 'main'] = r.id; s.drawing = s.faces.main || s.faces.happy || s.faces.sad || null; }
       else if (r.kind === 'animated') s.animated = { id: r.id, type: r.media_type };
       else if (r.kind === 'profile' && r.key === 'consent') s.consent = r.value;
       else if (r.kind === 'character' && r.key === 'photo') s.photo = r.has_media ? r.id : null;
@@ -63,6 +63,11 @@
       else if (r.kind === 'scene' && r.has_media) s.scenes[r.key] = r.id;
       if (r.by_helper) s.helper = true;
       if (r.created_at > s.last) s.last = r.created_at;
+    });
+    // 학생이 Gemini 등으로 만들어 보낸 장면 그림(drawing ai1~ai5)은 선생님이 올린 장면 그림이 없을 때만 씁니다
+    Object.keys(by).forEach(function (k) {
+      var s = by[k]; s.fromStudent = {};
+      for (var i = 1; i <= 5; i++) if (!s.scenes['s' + i] && s.faces['ai' + i]) { s.scenes['s' + i] = s.faces['ai' + i]; s.fromStudent['s' + i] = true; }
     });
     return Object.keys(by).sort().map(function (k) { return by[k]; });
   }
@@ -113,8 +118,17 @@
 
   function editsKey(nick) { return 'av:edits:' + code + ':' + nick; }
   function loadEdits(nick) { try { return JSON.parse(localStorage.getItem(editsKey(nick)) || '[]'); } catch (e) { return []; } }
+  // 장면별 대사 (막대 인형극·영상 말풍선·PDF용). 한 줄에 한 마디, "이름: 말" 형식
+  function linesKey(nick) { return 'av:lines:' + code + ':' + nick; }
+  function loadLines(s, m) {
+    var v = null; try { v = JSON.parse(localStorage.getItem(linesKey(s.nick)) || 'null'); } catch (e) { /* ignore */ }
+    if (v) return v;
+    // 처음에는 학생이 한 대사를 장면 1에, 하고 싶은 말을 장면 2에 넣어 둡니다
+    return [m.line ? m.name + ': ' + m.line : '', m.want ? m.name + ': ' + m.want : '', '', '', ''];
+  }
+  function splitLines(t) { return String(t || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 3); }
 
-  function storyEditor(scenes) {
+  function storyEditor(scenes, lines) {
     return '<div class="card step"><h2>2. 이야기 확정하기</h2>' +
       '<p class="muted">학생 원문을 보고 보완 문장을 적으세요. 저장하면 아래 모든 프롬프트가 보완 문장으로 바뀝니다. 다 적은 뒤 "Claude 검토 요청"을 복사해 Claude에 붙여 넣고 확정을 받으세요.</p>' +
       scenes.map(function (sc, i) {
@@ -122,9 +136,11 @@
           '<p class="muted">학생 원문: ' + esc(sc.orig) + '</p>' +
           '<textarea data-edit="' + i + '" maxlength="120">' + esc(sc.text) + '</textarea>' +
           '<p class="muted" data-len="' + i + '">' + sc.text.length + '자</p>' +
+          '<label for="line' + i + '">대사 (선택, 한 줄에 한 마디 · 예: 뿌뿌: 안녕! 나는 뿌뿌야)</label>' +
+          '<textarea id="line' + i + '" data-line="' + i + '" maxlength="120" style="min-height:64px">' + esc(lines[i] || '') + '</textarea>' +
           '<ul class="muted">' + AVP.guide(i).map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul>';
       }).join('') +
-      '<div class="row"><button type="button" id="saveEdits" class="primary">보완 문장 저장</button><button type="button" id="resetEdits">학생 원문으로 되돌리기</button></div></div>';
+      '<div class="row"><button type="button" id="saveEdits" class="primary">문장·대사 저장</button><button type="button" id="resetEdits">학생 원문으로 되돌리기</button></div></div>';
   }
 
   function renderStudent(s) {
@@ -160,10 +176,11 @@
       '<p class="muted">고른 것: 스타일 ' + esc(ch[0]) + ' · 움직임 ' + esc(ch[1]) + ' · 노래 ' + esc(ch[2]) + '</p>' +
       '<table class="ans">' + ansRows + '</table><div id="voicebox"></div>' +
       '<button type="button" id="delst" class="block">이 학생 자료 지우기</button></div></div>' +
-      '<div>' + stepCharacter(s) + storyEditor(scenes) +
+      '<div>' + stepCharacter(s) + storyEditor(scenes, loadLines(s, m)) +
       '<div class="card">' + promptBlock('Claude 검토 요청 (보완 문장 컨펌)', AVP.reviewPrompt(m)) + '</div>' +
       stepScenes(s, m, scenes) +
-      '<div class="card step"><h2>4. 이야기 책(PDF) 저장</h2><p class="muted">고정 인물과 5장면 그림·문장을 한 장으로 묶습니다. 인쇄 창에서 "PDF로 저장"을 고르세요.</p>' +
+      stepVideo(s) +
+      '<div class="card step"><h2>5. 이야기 책(PDF) 저장</h2><p class="muted">고정 인물과 5장면 그림·문장을 한 장으로 묶습니다. 인쇄 창에서 "PDF로 저장"을 고르세요.</p>' +
       '<button type="button" id="pdfOne" class="primary block">' + esc(s.nick) + ' 이야기 PDF 저장</button></div>' +
       '<details class="more"><summary>자세한 프롬프트·과업지시서 (한 장씩 직접 만들 때)</summary>' +
       '<div class="card"><h2>과업지시서 (CapCut·Dreamina)</h2><p class="muted">스토리를 확정한 뒤 복사하거나 .md로 내려받아 Dreamina AI 캔버스나 Claude에 붙여 넣으세요.</p>' +
@@ -199,7 +216,9 @@
     $('saveEdits').addEventListener('click', function () {
       var ed = [];
       $('stbody').querySelectorAll('[data-edit]').forEach(function (t) { var i = Number(t.getAttribute('data-edit')); ed[i] = t.value.trim() !== scenes[i].orig ? t.value.trim() : ''; });
-      try { localStorage.setItem(editsKey(s.nick), JSON.stringify(ed)); } catch (e) { /* ignore */ }
+      var ln = [];
+      $('stbody').querySelectorAll('[data-line]').forEach(function (t) { ln[Number(t.getAttribute('data-line'))] = t.value.trim(); });
+      try { localStorage.setItem(editsKey(s.nick), JSON.stringify(ed)); localStorage.setItem(linesKey(s.nick), JSON.stringify(ln)); } catch (e) { /* ignore */ }
       renderStudent(s);
     });
     $('stbody').querySelectorAll('[data-up]').forEach(function (inp) {
@@ -212,6 +231,7 @@
       }).catch(function (e) { msg($('refmsg'), AV.errText(e)); });
     });
     $('pdfOne').addEventListener('click', function () { printStories([s]); });
+    $('makeVid').addEventListener('click', function () { makeVideo(s, m, scenes); });
     if (s.photo) getMedia(s.photo).then(function (d) {
       $('refbox').innerHTML = '<img class="thumb" src="' + d + '" alt="' + esc(s.nick) + ' 학생의 고정 인물 기준 사진">';
     }).catch(function () { $('refbox').innerHTML = '<p class="err">사진을 불러오지 못했습니다.</p>'; });
@@ -260,8 +280,8 @@
   }
 
   function stepCharacter(s) {
-    return '<div class="card step"><h2>1. 고정 인물 정하기</h2>' +
-      '<p class="muted">캐릭터 그림(또는 손그림) 한 장을 기준 사진으로 올리고, 늘 같아야 하는 모습을 적으세요. 이 문장이 모든 장면 프롬프트에 똑같이 들어가 얼굴·모양이 바뀌지 않습니다.</p>' +
+    return '<div class="card step"><h2>1. 고정 인물 정하기 <span class="badge">AI 그림을 쓸 때</span></h2>' +
+      '<p class="muted">막대 인형극만 만들면 건너뛰어도 됩니다(학생 손그림을 그대로 씁니다). AI로 장면 그림을 만들 때는 캐릭터 그림 한 장을 기준 사진으로 올리고, 늘 같아야 하는 모습을 적으세요. 이 문장이 모든 장면 프롬프트에 똑같이 들어가 얼굴·모양이 바뀌지 않습니다.</p>' +
       '<div id="refbox">' + (s.photo ? '<p class="muted">사진 불러오는 중…</p>' : '<p class="muted">아직 기준 사진이 없습니다.</p>') + '</div>' +
       '<label class="btn block upl">' + (s.photo ? '기준 사진 바꾸기' : '기준 사진 올리기') + '<input type="file" accept="image/*" data-up="photo" hidden></label>' +
       '<label for="look">늘 같은 모습 (몸 모양·색·옷·소품)</label>' +
@@ -270,16 +290,68 @@
   }
 
   function stepScenes(s, m, scenes) {
-    return '<div class="card step"><h2>3. 장면 그림 5장 만들고 올리기</h2>' +
-      '<p class="muted">아래 지시문을 복사해 Claude(힉스필드 연결)나 ChatGPT에 붙여 넣고 기준 사진을 함께 첨부하세요. 나온 그림을 장면 칸에 올립니다.</p>' +
+    return '<div class="card step"><h2>3. 장면 그림 <span class="badge">선택</span></h2>' +
+      '<p class="muted">비워 두면 영상은 막대 인형극으로 만들어집니다. AI 그림을 쓰려면 아래 지시문을 복사해 기준 사진과 함께 Gemini·ChatGPT·Claude에 붙여 넣고, 나온 그림을 장면 칸에 올립니다. 학생이 학생 앱에서 보낸 그림은 "학생이 보냄"으로 표시됩니다.</p>' +
+      '<details class="more"><summary>무료·유료로 AI 그림 만들기 (계정 안내)</summary><div class="card">' +
+      '<p><b>무료</b> — 어른(선생님·보조선생님)이 각자 자기 지메일로 로그인합니다. Gemini 그림 하루 약 20장, Google Flow 영상(Veo 3.1 Lite 8초) 하루 약 5개라서 어른 한 명이 하루 학생 한 명 분량을 맡습니다.</p>' +
+      '<p><b>학생 계정</b> — 만 14세 이상이고 보호자 동의가 있는 학생만 자기 지메일로 Gemini 그림을 만듭니다(학생 앱 3일차 "AI 그림 보내기"). 만 14세 미만은 계정을 만들지 않습니다. Gemini 앱 활동 기록은 끄고, 얼굴 사진은 올리지 않습니다. Flow·Gemini 영상은 만 18세 이상만 되므로 학생은 그림까지만 합니다.</p>' +
+      '<p><b>유료</b> — Google AI Plus(월 11,000원)는 그림 한도가 늘고 Flow 크레딧이 월 200 더해집니다(영상 약 20개). Claude 유료는 이야기 확정·지시문에 쓰고, 영상 생성은 힉스필드 유료 크레딧이 있어야 합니다.</p>' +
+      '<p class="muted">한도와 가격은 바뀔 수 있습니다. 2026년 12월 기준이며 각 서비스 안내를 다시 확인하세요.</p></div></details>' +
       promptBlock('Claude·힉스필드 한 번에 만들기 (기준 사진 첨부)', AVP.claudeBatchPrompt(m)) +
       '<div class="scenes">' + scenes.map(function (sc, i) {
         var k = 's' + (i + 1), has = !!s.scenes[k];
-        return '<div class="scene"><b>장면 ' + (i + 1) + ' · ' + esc(sc.slot) + '</b>' +
+        return '<div class="scene"><b>장면 ' + (i + 1) + ' · ' + esc(sc.slot) + '</b>' + (s.fromStudent && s.fromStudent[k] ? ' <span class="badge">학생이 보냄</span>' : '') +
           '<div class="scimg" data-scimg="' + k + '">' + (has ? '<span class="muted">불러오는 중…</span>' : '<span class="muted">아직 없음</span>') + '</div>' +
           '<p>' + esc(sc.text) + '</p>' +
           '<label class="btn block upl">' + (has ? '다시 올리기' : '그림 올리기') + '<input type="file" accept="image/*" data-up="' + k + '" hidden></label></div>';
       }).join('') + '</div><div id="scmsg"></div></div>';
+  }
+
+  // ---------- 영상 만들기 (막대 인형극 기본, 올린 장면 그림은 그대로) ----------
+  function stepVideo(s) {
+    var n = Object.keys(s.scenes).length;
+    var faces = ['happy', 'sad'].filter(function (k) { return s.faces[k]; }).map(function (k) { return k === 'happy' ? '기쁜 얼굴' : '슬픈 얼굴'; });
+    return '<div class="card step"><h2>4. 영상 만들기</h2>' +
+      '<p class="muted">장면 그림을 올린 장면은 그 그림으로, 없는 장면은 학생 손그림을 막대 인형처럼 움직여 만듭니다. ' +
+      '이 컴퓨터에서 만들고 서버에는 올리지 않습니다. 만드는 동안(약 30초) 이 탭을 열어 두세요.</p>' +
+      '<p class="muted">지금: 장면 그림 ' + n + '/5 · 손그림 ' + (s.drawing ? '있음' : '없음') + (faces.length ? ' · 표정 그림 ' + faces.join(', ') : '') + '</p>' +
+      '<div class="row"><div><label for="vnum">상영 순서 번호</label><input id="vnum" type="text" inputmode="numeric" maxlength="2" value="01"></div></div>' +
+      '<label class="row" style="align-items:center;font-weight:500"><input id="vmusic" type="checkbox" checked style="flex:0 0 28px;height:28px"> 잔잔한 배경음 넣기</label>' +
+      '<button type="button" id="makeVid" class="primary block">영상 만들기</button><div id="vidbox"></div></div>';
+  }
+
+  var SAD_FEELINGS = ['sad', 'scared', 'stuck'];
+  function makeVideo(s, m, scenes) {
+    var box = $('vidbox'), btn = $('makeVid');
+    if (!s.drawing && Object.keys(s.scenes).length < 5) { msg(box, '손그림이나 장면 그림 5장 중 하나는 있어야 합니다.'); return; }
+    btn.disabled = true; box.innerHTML = '<p class="muted">그림을 불러오는 중…</p>';
+    var ids = [s.drawing, s.faces.happy, s.faces.sad, s.photo].concat([1, 2, 3, 4, 5].map(function (i) { return s.scenes['s' + i]; }));
+    Promise.all(ids.map(function (id) { return id ? getMedia(id).catch(function () { return null; }) : null; })).then(function () {
+      var src = function (id) { return id ? mediaCache[id] || null : null; };
+      var gloomy = !!(m.f1 && SAD_FEELINGS.indexOf(m.f1.id) >= 0);
+      var main = src(s.drawing), happy = src(s.faces.happy) || main, sad = src(s.faces.sad) || main;
+      var studentMove = { wave: 'sway', jump: 'hop', dance: 'dance' }[(m.motion || {}).id] || 'sway';
+      // 장면별 막대 인형 움직임과 표정: 누가(들어오기) → 원하는 것(콩콩) → 그런데(축 처짐) → 그래서(걸어가기) → 마침내(학생이 고른 움직임)
+      var plan = [['enter', main], ['hop', main], [gloomy ? 'droop' : 'sway', gloomy ? sad : main], ['walk', main], [studentMove, happy]];
+      var lines = loadLines(s, m);
+      var list = scenes.map(function (sc, i) {
+        return { text: sc.text, lines: splitLines(lines[i]), imageSrc: src(s.scenes['s' + (i + 1)]), drawingSrc: plan[i][1], move: plan[i][0], gloomy: i === 2 && gloomy };
+      });
+      var num = ($('vnum').value || '01').replace(/\D/g, '').padStart(2, '0');
+      box.innerHTML = '<p class="muted">영상을 만드는 중… <b id="vpct">0%</b> (이 탭을 열어 두세요)</p>';
+      return AVC.make({
+        title: m.name + '의 이야기', byline: '그림·이야기: ' + s.nick, place: m.place ? m.place.id : 'sea',
+        titleSrc: src(s.photo) || happy || main, scenes: list, music: $('vmusic').checked,
+        onProgress: function (f) { var el = $('vpct'); if (el) el.textContent = Math.round(f * 100) + '%'; }
+      }).then(function (r) {
+        var url = URL.createObjectURL(r.blob), name = num + '_' + s.nick + '.' + r.ext;
+        box.innerHTML = '<video class="thumb" src="' + url + '" controls playsinline></video>' +
+          '<a class="btn primary block" download="' + esc(name) + '" href="' + url + '">' + esc(name) + ' 내려받기</a>' +
+          '<p class="muted">내려받은 파일을 한 폴더에 모아 상영 모드에서 고르면 번호 순서대로 재생됩니다.' + (r.ext === 'webm' ? ' (이 브라우저는 webm으로 저장합니다. 크롬·엣지에서 재생됩니다.)' : '') + '</p>';
+      });
+    }).catch(function (e) {
+      msg(box, /unsupported/.test(String(e && e.message)) ? '이 브라우저는 영상 만들기를 지원하지 않습니다. 크롬이나 엣지에서 열어 주세요.' : '영상을 만들지 못했습니다. (' + (e && e.message || e) + ')');
+    }).then(function () { btn.disabled = false; });
   }
 
   function upload(s, key, file) {
@@ -328,7 +400,7 @@
 
   function storyPage(s) {
     s.edits = loadEdits(s.nick);
-    var m = AVP.model(s), sc = AVP.scenes(m), st = {};
+    var m = AVP.model(s), sc = AVP.scenes(m), st = {}, lines = loadLines(s, m);
     try { st = JSON.parse(localStorage.getItem(statusKey(s.nick)) || '{}'); } catch (e) { /* ignore */ }
     var ref = s.photo || s.drawing, refSrc = ref && mediaCache[ref];
     var n = Object.keys(s.scenes).length;
@@ -344,6 +416,7 @@
         var id = s.scenes['s' + (i + 1)], src = id && mediaCache[id];
         return '<figure>' + (src ? '<img src="' + src + '" alt="">' : '<div class="pempty">장면 ' + (i + 1) + ' 그림 없음</div>') +
           '<figcaption><b>' + (i + 1) + '. ' + esc(x.slot) + '</b> ' + esc(x.text) +
+          splitLines(lines[i]).map(function (l) { return '<br><span class="pline">' + esc(l) + '</span>'; }).join('') +
           (x.orig !== x.text ? '<br><span class="psmall">학생 원문: ' + esc(x.orig) + '</span>' : '') + '</figcaption></figure>';
       }).join('') + '</div>' +
       '<p class="psmall">제작 과정: ' + esc(steps.join(' · ')) + '</p></section>';
@@ -413,9 +486,9 @@
     $('export').addEventListener('click', function () {
       var data = { class: info.title, code: code, exported_at: new Date().toISOString(),
         students: students.map(function (s) {
-          s.edits = loadEdits(s.nick); var m = AVP.model(s);
+          s.edits = loadEdits(s.nick); var m = AVP.model(s), ln = loadLines(s, m);
           return { nick: s.nick, voice_consent: s.consent === 'voice_ok', answers: s.answers, choices: s.choices,
-            scenes: AVP.scenes(m).map(function (x) { return { beat: x.slot, student: x.orig, teacher: x.text }; }) };
+            scenes: AVP.scenes(m).map(function (x, i) { return { beat: x.slot, student: x.orig, teacher: x.text, lines: splitLines(ln[i]) }; }) };
         }) };
       var a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
