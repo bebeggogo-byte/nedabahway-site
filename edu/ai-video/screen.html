@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>상영회 모드</title>
+<meta name="description" content="선생님 컴퓨터의 영상 파일을 이름 순서대로 이어서 보여 주는 상영회 화면 (서버로 올리지 않음)">
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="av.css">
+</head>
+<body>
+<main id="setup">
+  <h1>상영회 모드</h1>
+  <div class="card">
+    <p>완성한 영상 파일을 고르세요. 파일 이름 순서대로 이어서 재생합니다. <span class="muted">예: 01_바다고래.mp4, 02_별토끼.mp4, 99_우리반꿈.mp4</span></p>
+    <p class="muted">파일은 이 컴퓨터에서만 재생되고 어디에도 올라가지 않습니다.</p>
+    <label class="btn primary block" for="files">영상 파일 고르기</label>
+    <input id="files" type="file" accept="video/*,image/gif" multiple class="hidden">
+    <label class="row" style="align-items:center;font-weight:500"><input id="cards" type="checkbox" checked style="flex:0 0 28px;height:28px"> 영상마다 앞에 이름 카드 보여 주기 (3초)</label>
+    <label for="title">상영회 제목</label><input id="title" type="text" value="우리들의 그림 영상 상영회">
+    <ol id="list" class="muted"></ol>
+    <button type="button" id="start" class="primary block" disabled>상영 시작 (전체 화면)</button>
+    <p class="muted">상영 중: 스페이스·→ 다음, ← 이전, Esc 멈춤</p>
+  </div>
+</main>
+<div id="stage" class="stage hidden"></div>
+<script>
+(function () {
+  'use strict';
+  var files = [], i = -1, timer = null;
+  var stage = document.getElementById('stage');
+  function nameOf(f) { return f.name.replace(/\.[^.]+$/, '').replace(/^\d+[_\-\s.]*/, '').replace(/[_-]+/g, ' '); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  document.getElementById('files').addEventListener('change', function (e) {
+    files = Array.prototype.slice.call(e.target.files).sort(function (a, b) { return a.name.localeCompare(b.name, 'ko', { numeric: true }); });
+    document.getElementById('list').innerHTML = files.map(function (f) { return '<li>' + esc(f.name) + '</li>'; }).join('');
+    document.getElementById('start').disabled = !files.length;
+  });
+  document.getElementById('start').addEventListener('click', function () {
+    document.getElementById('setup').classList.add('hidden');
+    document.body.classList.add('screen'); stage.classList.remove('hidden');
+    try { document.documentElement.requestFullscreen(); } catch (e) { /* 지원 안 함 */ }
+    card(document.getElementById('title').value, '', function () { go(0); });
+  });
+
+  function clear() { clearTimeout(timer); stage.querySelectorAll('video').forEach(function (v) { v.pause(); URL.revokeObjectURL(v.src); }); stage.innerHTML = ''; }
+  function card(title, sub, next) {
+    clear();
+    stage.innerHTML = '<div class="titlecard"><h1>' + esc(title) + '</h1><p>' + esc(sub) + '</p></div>';
+    timer = setTimeout(next, 3000);
+  }
+  function go(n) {
+    if (n < 0) n = 0;
+    if (n >= files.length) { card('끝', '모두 박수!', stop); return; }
+    i = n;
+    var show = function () {
+      clear();
+      var f = files[i], url = URL.createObjectURL(f);
+      if (/^image\//.test(f.type)) {
+        stage.innerHTML = '<img src="' + url + '" alt="' + esc(nameOf(f)) + '">';
+        timer = setTimeout(function () { go(i + 1); }, 8000);
+      } else {
+        var v = document.createElement('video');
+        v.src = url; v.autoplay = true; v.playsInline = true; v.controls = false;
+        v.addEventListener('ended', function () { go(i + 1); });
+        stage.appendChild(v);
+        v.play().catch(function () { v.controls = true; });
+      }
+    };
+    if (document.getElementById('cards').checked) card(nameOf(files[i]), (i + 1) + ' / ' + files.length, show); else show();
+  }
+  function stop() {
+    clear(); stage.classList.add('hidden'); document.body.classList.remove('screen');
+    document.getElementById('setup').classList.remove('hidden');
+    try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) { /* ignore */ }
+  }
+  document.addEventListener('keydown', function (e) {
+    if (stage.classList.contains('hidden')) return;
+    if (e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); go(i + 1); }
+    else if (e.key === 'ArrowLeft') go(i - 1);
+    else if (e.key === 'Escape') stop();
+  });
+})();
+</script>
+</body>
+</html>

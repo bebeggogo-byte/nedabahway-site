@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>영상 교실 대시보드</title>
+<meta name="description" content="학생 손그림·대답·목소리를 모아 이야기와 ChatGPT·Gemini 영상 프롬프트를 만드는 선생님 화면">
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="av.css">
+</head>
+<body>
+<main class="wide">
+  <div class="topbar">
+    <h1>영상 교실 대시보드</h1>
+    <div class="row" style="flex:0 0 auto">
+      <a class="btn" href="screen.html" target="_blank" rel="noopener">상영 모드</a>
+      <button type="button" id="logout" class="hidden">로그아웃</button>
+    </div>
+  </div>
+  <div id="notready" class="card hidden"><p><b>Supabase 키가 비어 있습니다.</b> <code>edu/ai-video/av-config.js</code> 에 anon 키를 넣어 주세요. 설치 방법은 <code>SETUP-AIVIDEO.md</code> 에 있습니다.</p></div>
+
+  <section id="login" class="hidden">
+    <div class="row">
+      <div class="card">
+        <h2>학급 열기</h2>
+        <label for="lc">학급 코드</label><input id="lc" type="text" maxlength="4" autocomplete="off">
+        <label for="lp">PIN</label><input id="lp" type="password" maxlength="12" autocomplete="current-password">
+        <button type="button" id="loginBtn" class="primary block">열기</button><div id="lmsg"></div>
+      </div>
+      <div class="card">
+        <h2>새 학급 만들기</h2>
+        <label for="nt">학급 이름</label><input id="nt" type="text" maxlength="80" placeholder="예: 제주고 특수학급 AI 영상 4일">
+        <label for="np">PIN (4~12자, 잊지 마세요)</label><input id="np" type="password" maxlength="12" autocomplete="new-password">
+        <button type="button" id="createBtn" class="block">만들기</button><div id="cmsg"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="dash" class="hidden">
+    <p id="classline" class="muted"></p>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="students" aria-selected="true">학생별 제작</button>
+      <button type="button" role="tab" data-tab="dreams" aria-selected="false">학급 꿈 모음</button>
+      <button type="button" role="tab" data-tab="setup" aria-selected="false">학급 설정·QR</button>
+      <button type="button" id="refresh">새로고침</button>
+    </div>
+    <div id="tab-students"></div>
+    <div id="tab-dreams" class="hidden"></div>
+    <div id="tab-setup" class="hidden"></div>
+  </section>
+</main>
+<script src="/assets/qrcode.js"></script>
+<script src="av-config.js"></script>
+<script src="av.js"></script>
+<script src="prompts.js"></script>
+<script src="teacher.js"></script>
+</body>
+</html>
