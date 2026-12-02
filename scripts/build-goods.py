@@ -99,7 +99,8 @@ def items():
 JSONLD = json.dumps({
  "@context": "https://schema.org", "@type": "CollectionPage", "name": "6 MINDS 굿즈", "url": URL, "inLanguage": "ko", "description": DESC,
  "about": {"@type": "Organization", "name": "네다바웨이 NEDABAHWAY", "url": SITE},
- "hasPart": [{"@type": "Product", "name": it['n'], "description": it['d'], "brand": {"@type": "Brand", "name": "NEDABAHWAY 6 MINDS"}} for it in ITEMS],
+ # Quote-only goods: list them as pages, not Product entries (Product without offers/review/rating is flagged by Search Console)
+ "hasPart": [{"@type": "WebPage", "name": it['n'], "description": it['d'], "url": f"https://www.nedabah.org/goods/{it['k']}/"} for it in ITEMS],
 }, ensure_ascii=False)
 
 PAGE = head(TITLE, DESC, URL, 'goods', f'<link rel="stylesheet" href="/assets/goods.css">\n<script type="application/ld+json">{JSONLD}</script>\n') + HEADER + f'''

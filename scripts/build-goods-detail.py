@@ -117,9 +117,12 @@ def build(k):
     for i, ph in enumerate(d['photos']):
         attr = 'fetchpriority="high"' if i == 0 else 'loading="lazy"'
         photos_html += f'<img src="/assets/brand/{ph}.jpg" alt="{esc(d["n"])} 제품 사진 {i+1}" {attr}>'
-    jsonld = json.dumps({"@context": "https://schema.org", "@type": "Product", "name": d['n'], "description": d['lead'], "url": url,
-                         "brand": {"@type": "Brand", "name": "NEDABAHWAY 6 MINDS"}, "image": [f'{SITE}/assets/brand/{ph}.jpg' for ph in d['photos']],
-                         "offers": {"@type": "Offer", "availability": "https://schema.org/PreOrder", "priceCurrency": "KRW", "url": f'{SITE}/contact.html'}}, ensure_ascii=False)
+    # Quote-only, made-to-order goods have no fixed price, so they are described as a WebPage rather than a
+    # Product with an Offer. A Product/Offer without a price is a critical Merchant listings error in Search Console.
+    jsonld = json.dumps({"@context": "https://schema.org", "@type": "WebPage", "name": d['n'], "description": d['lead'], "url": url,
+                         "inLanguage": "ko", "primaryImageOfPage": f'{SITE}/assets/brand/{d["photos"][0]}.jpg',
+                         "image": [f'{SITE}/assets/brand/{ph}.jpg' for ph in d['photos']],
+                         "publisher": {"@type": "Organization", "name": "네다바웨이", "url": f'{SITE}/'}}, ensure_ascii=False)
     others = ''
     for o in ORDER:
         cur = ' aria-current="page"' if o == k else ''
