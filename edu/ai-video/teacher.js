@@ -166,7 +166,7 @@
       '<button type="button" id="dlOrder" class="block">과업지시서 .md 내려받기</button>' +
       promptBlock('과업지시서 전문', AVP.taskOrder(m, ($('classline').textContent || '').split(' · ')[0])) + '</div>' +
       '<div class="card"><h2>제작 순서</h2>' +
-      '<p class="muted">① 손그림 내려받기 → ② ChatGPT에 그림 첨부 + 캐릭터 프롬프트 → ③ 캐릭터를 첨부해 장면 이미지 5장 → ④ 각 장면 이미지를 Sora·Veo에 넣고 영상 프롬프트 → ⑤ Gemini로 노래 → ⑥ CapCut·Vrew로 합치고 내레이션 → ⑦ 파일 이름을 "01_' + esc(s.nick) + '.mp4" 처럼 저장해 상영 모드에서 재생</p>' +
+      '<p class="muted">① 손그림 내려받기 → ② ChatGPT에 그림 첨부 + 캐릭터 프롬프트 → ③ 캐릭터를 첨부해 장면 이미지 5장 → ④ 각 장면 이미지를 Gemini(Flow)에 넣고 영상 프롬프트 → ⑤ Gemini로 노래 → ⑥ CapCut·Vrew로 합치고 내레이션 → ⑦ 파일 이름을 "01_' + esc(s.nick) + '.mp4" 처럼 저장해 상영 모드에서 재생</p>' +
       promptBlock('5칸 이야기 (학생 말 그대로)', AVP.story5(m)) +
       promptBlock('총괄 프롬프트 — ChatGPT·Gemini에 한 번에 (사례 8 방식)', AVP.masterPrompt(m)) +
       promptBlock('② 캐릭터 만들기 — ChatGPT 이미지 (손그림 첨부)', AVP.characterPrompt(m)) +
@@ -174,7 +174,7 @@
       sc.map(function (p, i) {
         return '<h3>장면 ' + (i + 1) + ' · ' + scenes[i].slot + '</h3>' +
           promptBlock('③ 장면 이미지 — ChatGPT (캐릭터 첨부)', p.image) +
-          promptBlock('④ 8초 영상 — Sora·Veo (장면 이미지 첨부)', p.video) +
+          promptBlock('④ 8초 영상 — Gemini Omni·Veo (Flow, 장면 이미지 첨부)', p.video) +
           promptBlock('④-H Higgsfield (' + AVP.elementTag(m) + ' 요소 + 장면 이미지)', AVP.higgsfieldScene(m, i));
       }).join('') +
       promptBlock('⑤ 노래 — Gemini', AVP.songPrompt(m)) +
@@ -382,7 +382,7 @@
     box.innerHTML = '<div class="card"><h2>우리 반의 꿈 (' + list.length + '명)</h2>' +
       promptBlock('학생 꿈 목록', p.text) +
       promptBlock('엔딩 장면 이미지 — ChatGPT (모든 캐릭터 첨부)', p.image) +
-      promptBlock('엔딩 10초 영상 — Sora·Veo', p.video) +
+      promptBlock('엔딩 10초 영상 — Gemini Omni·Veo (Flow)', p.video) +
       promptBlock('엔딩 자막 (한 줄씩)', p.captions) +
       promptBlock('상영회 포스터 — 단체 그림에 제목만 넣기', AVP.posterPrompt('우리들의 그림 영상 상영회', new Date().toISOString().slice(0, 10).replace(/-/g, '.'))) + '</div>';
     bindCopy(box);

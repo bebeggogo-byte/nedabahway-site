@@ -1,6 +1,6 @@
 ---
 name: aivideo-studio
-description: Turn special-education students' hand drawings and spoken answers collected by the edu/ai-video app into a 5-scene storyboard, narration, and ChatGPT/Gemini (Sora, Veo) image, video and song prompts. Use when the teacher asks to make videos, stories or prompts from the AI video class data, or pastes an aivideo-XXXX.json export.
+description: Turn special-education students' hand drawings and spoken answers collected by the edu/ai-video app into a 5-scene storyboard, narration, and ChatGPT/Gemini (Gemini Omni, Veo) image, video and song prompts. Use when the teacher asks to make videos, stories or prompts from the AI video class data, or pastes an aivideo-XXXX.json export.
 ---
 
 # AI Video Studio (special-education class)
@@ -34,7 +34,7 @@ The dashboard's "2. 이야기 확정하기" lets the teacher add to each student
 
 1. 5칸 이야기 table (beat, narration sentence, source answer key)
 2. Character prompt for ChatGPT image with the drawing attached
-3. Five scene rows: image prompt (ChatGPT, character attached), 8-second video prompt (Sora or Veo, scene image attached), caption text
+3. Five scene rows: image prompt (ChatGPT, character attached), 8-second video prompt (Gemini Omni or Veo in Google Flow, scene image attached; Sora was discontinued in 2026), caption text
 4. 30-second song prompt for Gemini, 4 short lines, includes the `song` phrase verbatim
 5. File naming for the screening: `NN_<nick>.mp4`, and the class ending `99_우리반꿈.mp4`
 
