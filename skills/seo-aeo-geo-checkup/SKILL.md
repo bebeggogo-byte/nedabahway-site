@@ -11,7 +11,8 @@ description: >
 
 Reads the public home page, robots.txt, sitemap, llms.txt and response headers, then writes
 three files: a plain-Korean one-pager for the owner, a technical handoff with issue IDs,
-and the raw measurements.
+and the raw measurements (including marketing facts: name tag, key facts, linked channels,
+languages). Claude then writes a fourth, consultant-style marketing brief.
 
 ## Workflow
 
@@ -29,7 +30,11 @@ and the raw measurements.
    folder where `owner-summary.md`, `handoff.md`, and `raw.json` were saved.
 4. Point out the "누구에게 이렇게 말씀하세요" blocks: they are meant to be copied verbatim into
    KakaoTalk or e-mail with `handoff.md` attached.
-5. If the user asks what to do next, use `references/request-guide.md`.
+5. Write `marketing-brief.md` into the same folder, acting as a marketing consultant, following
+   `references/marketing-brief.md`. Base it on `raw.json` (`items`, `lenses`, `marketing`) and any
+   facts the user gave; cite evidence and mark inference as a hypothesis. Tell the user it is the
+   file to forward to a marketing agency or the SNS staff member.
+6. If the user asks what to do next, use `references/request-guide.md`.
 
 ## Rules
 
@@ -47,5 +52,6 @@ and the raw measurements.
 - `scripts/checkup.py`: the checker and report writer
 - `references/rules.md`: rule table (severity, lens, weight, owner, done-when)
 - `references/request-guide.md`: who to ask, what to send, how to accept the work
+- `references/marketing-brief.md`: template and rules for the consultant marketing brief
 - `examples/`: sample outputs
 - `tests/test_checkup.py`: offline unit tests (`python3 -m unittest discover -s tests`)

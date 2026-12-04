@@ -38,13 +38,14 @@ python3 scripts/checkup.py example.co.kr --no-render   # 브라우저 비교 생
 
 ## 결과물
 
-`checkup-results/<도메인>-<날짜>/` 폴더에 세 파일이 생깁니다.
+`checkup-results/<도메인>-<날짜>/` 폴더에 파일 세 개가 생기고, Claude가 이를 바탕으로 마케팅 진단서를 하나 더 씁니다(Claude 안에서 실행할 때).
 
 | 파일 | 누가 보나 | 내용 |
 |---|---|---|
 | `owner-summary.md` | 대표님 | 한 줄 결론, 세 경로 상태, 지금 할 일 3개, **담당자별로 복사할 문장**, 직접 확인할 것 |
 | `handoff.md` | 직원·제작사·컨설턴트 | 이슈 번호(예: EXAMPLE-01), 근거, 완료 기준, 검수 명령 |
-| `raw.json` | 개발자 | 측정값 전체 |
+| `raw.json` | 개발자 | 측정값 전체 (마케팅 사실: 검색결과 이름표, 요금·시간·전화, 연결된 채널, 외국어) |
+| `marketing-brief.md` | 마케팅 업체·SNS 담당 | 컨설턴트 관점 진단: 강점·약점, 방향성, **업체용 의뢰서와 SNS 운영 기준(복사용)**, 업체 고를 때 주의할 점, 물어볼 질문, 월간 점검표 |
 
 예시는 `examples/`에 있습니다. 맡기는 방법은 `references/request-guide.md`, 규칙 전체는 `references/rules.md`를 보세요.
 

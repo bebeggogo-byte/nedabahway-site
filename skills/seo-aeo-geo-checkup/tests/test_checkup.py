@@ -93,5 +93,22 @@ class ReportTest(unittest.TestCase):
             self.assertIn(rid, md)
 
 
+class MarketingTest(unittest.TestCase):
+    def test_facts_from_html(self):
+        html = ('<html lang="ko"><head><title>home | site01</title></head><body>'
+                '<a href="https://www.instagram.com/x/">i</a><a href="https://booking.naver.com/b/1">r</a>'
+                '<a href="tel:0647590088">call</a><h2>운영시간은요?</h2><p>입장료 10,000원 09:00 ~ 18:00</p>'
+                '<p>제주도 서귀포시 안덕면 병악로 166</p><p>english / 中文</p></body></html>')
+        p = c.Page()
+        p.feed(html)
+        m = c.marketing_facts(p, "https://x", p.visible_text(), None)
+        self.assertIn("인스타그램", m["channels"])
+        self.assertIn("네이버 예약", m["channels"])
+        self.assertEqual(m["other_languages"], ["영어", "중국어"])
+        self.assertTrue(m["tel_link"] and m["hours_mention"] and m["has_address_word"])
+        self.assertEqual(m["price_mentions"], 1)
+        self.assertEqual(m["html_lang"], "ko")
+
+
 if __name__ == "__main__":
     unittest.main()

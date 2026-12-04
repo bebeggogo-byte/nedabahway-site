@@ -187,6 +187,7 @@ class Page(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.title, self.h1, self.subheads = "", [], []
         self.meta, self.links, self.jsonld = {}, [], []
+        self.anchors, self.lang = [], ""
         self.imgs = self.imgs_noalt = 0
         self._stack, self._buf, self._ld, self._text = [], [], False, []
 
@@ -200,6 +201,10 @@ class Page(HTMLParser):
                 self.meta[key] = a.get("content", "")
         elif tag == "link":
             self.links.append(a)
+        elif tag == "a" and a.get("href"):
+            self.anchors.append(a["href"].strip())
+        elif tag == "html":
+            self.lang = a.get("lang", "")
         elif tag == "img":
             self.imgs += 1
             if not a.get("alt", "").strip():
@@ -231,6 +236,53 @@ class Page(HTMLParser):
 
     def visible_text(self):
         return re.sub(r"\s+", " ", " ".join(self._text)).strip()
+
+
+# ---------------------------------------------------------------- marketing facts
+
+CHANNELS = {
+    "인스타그램": r"instagram\.com/",
+    "페이스북": r"facebook\.com/",
+    "유튜브": r"youtube\.com/|youtu\.be/",
+    "네이버 블로그": r"blog\.naver\.com/",
+    "카카오톡 채널": r"pf\.kakao\.com/|kakao\.com/_",
+    "틱톡": r"tiktok\.com/",
+    "네이버 플레이스·지도": r"(map|m\.place|place)\.naver\.com/|naver\.me/",
+    "네이버 예약": r"booking\.naver\.com/",
+    "네이버 스마트스토어": r"smartstore\.naver\.com/",
+    "구글 지도": r"google\.[a-z.]+/maps|goo\.gl/maps|maps\.app\.goo\.gl",
+    "트립어드바이저": r"tripadvisor\.",
+    "클룩·KKday·마이리얼트립": r"klook\.com|kkday\.com|myrealtrip\.com",
+}
+LANG_HINTS = {"영어": r"/en(/|$)|[?&]lang=en|english", "중국어": r"/(zh|cn)(/|$)|lang=(zh|cn)|chinese|中文",
+              "일본어": r"/(ja|jp)(/|$)|lang=(ja|jp)|japanese|日本語"}
+
+
+def marketing_facts(page, final, raw_text, rtext):
+    """Facts a marketer needs from the home page; no judgement, only what is visibly there."""
+    hrefs = page.anchors
+    channels = {}
+    for name, pat in CHANNELS.items():
+        hit = next((h for h in hrefs if re.search(pat, h, re.I)), None)
+        if hit:
+            channels[name] = hit
+    alt = [l.get("hreflang") for l in page.links if l.get("rel", "").lower() == "alternate" and l.get("hreflang")]
+    text = rtext or raw_text
+    langs = sorted({n for n, pat in LANG_HINTS.items()
+                    if any(re.search(pat, h, re.I) for h in hrefs) or re.search(pat, text[-3000:], re.I)} |
+                   {h for h in alt if h})
+    phones = sorted(set(re.findall(r"0\d{1,2}[-. )]\d{3,4}[-. ]\d{4}", text)))[:3]
+    return {
+        "title": page.title, "description": page.meta.get("description", ""),
+        "og_title": page.meta.get("og:title", ""), "og_image": bool(page.meta.get("og:image")),
+        "h1": page.h1[:3], "subheads": page.subheads[:15], "html_lang": page.lang,
+        "channels": channels, "other_languages": langs,
+        "tel_link": any(h.lower().startswith("tel:") for h in hrefs), "phones_in_text": phones,
+        "has_address_word": bool(re.search(r"제주(특별자치도|시|도)|서귀포시|[읍면동]\s*\S+[로길]\s*\d", text)),
+        "price_mentions": len(re.findall(r"\d[\d,]*\s*원", text)),
+        "hours_mention": bool(re.search(r"운영\s*시간|영업\s*시간|오픈|OPEN|\d{1,2}:\d{2}\s*[~-]", text)),
+        "text_chars": len(text), "text_excerpt": text[:1500],
+    }
 
 
 # ---------------------------------------------------------------- robots.txt (RFC 9309)
@@ -482,6 +534,8 @@ def check(target, render=True):
         "빠진 헤더: {}; 버전 노출: {}".format(", ".join(missing) or "없음", ", ".join(leak) or "없음"))
     add("H4", "pass" if page.imgs_noalt == 0 else "partial",
         "이미지 {}개 중 alt 없음 {}개".format(page.imgs, page.imgs_noalt))
+
+    res["marketing"] = marketing_facts(page, final, raw_text, rtext)
 
     # Things only the owner can confirm (need an account), never scored
     verif = [k for k in ("naver-site-verification", "google-site-verification", "msvalidate.01") if k in page.meta]
