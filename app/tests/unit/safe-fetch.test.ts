@@ -1,0 +1,101 @@
+/**
+ * SSRF guard: address classification + URL guard (no network).
+ */
+import dns from "node:dns";
+import { describe, it, expect, vi, afterEach } from "vitest";
+import { assertSafeUrl, isPublicAddress, safeFetch, SafeFetchError } from "@/server/net/safe-fetch";
+
+describe("isPublicAddress", () => {
+  it.each([
+    "127.0.0.1",
+    "10.1.2.3",
+    "169.254.169.254",
+    "172.16.0.1",
+    "192.168.1.1",
+    "100.64.0.1",
+    "0.0.0.0",
+    "224.0.0.1",
+    "255.255.255.255",
+    "::1",
+    "::",
+    "::ffff:127.0.0.1",
+    "::ffff:8.8.8.8",
+    "fc00::1",
+    "fd12:3456::1",
+    "fe80::1",
+    "64:ff9b::7f00:1",
+    "2002:7f00:1::1",
+    "not-an-ip",
+  ])("rejects %s", (ip) => {
+    expect(isPublicAddress(ip)).toBe(false);
+  });
+
+  it.each(["8.8.8.8", "1.1.1.1", "211.234.10.5", "2001:4860::8888", "2606:4700:4700::1111"])(
+    "accepts %s",
+    (ip) => {
+      expect(isPublicAddress(ip)).toBe(true);
+    },
+  );
+});
+
+describe("assertSafeUrl", () => {
+  it.each([
+    "http://2130706433/",
+    "http://0x7f.0.0.1/",
+    "http://127.0.0.1/",
+    "http://[::1]/",
+    "https://user:pass@example.com/",
+    "https://example.com:8080/",
+    "http://localhost/",
+    "http://foo.localhost/",
+    "http://intranet/",
+    "ftp://example.com/",
+    "file:///etc/passwd",
+    "not a url",
+  ])("rejects %s", (u) => {
+    expect(() => assertSafeUrl(u)).toThrow(SafeFetchError);
+  });
+
+  it.each(["https://example.com/", "http://www.example.co.kr/path?q=1", "https://example.com:443/"])(
+    "accepts %s",
+    (u) => {
+      expect(assertSafeUrl(u).hostname).toContain("example");
+    },
+  );
+
+  it("safeFetch refuses a guarded URL before any network I/O", async () => {
+    await expect(safeFetch("http://169.254.169.254/latest/meta-data/")).rejects.toMatchObject({
+      code: "invalid_url",
+    });
+  });
+});
+
+describe("connect-time DNS guard", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("blocks a public-looking host that resolves to a private address (rebinding)", async () => {
+    vi.spyOn(dns, "lookup").mockImplementation(((
+      _host: string,
+      _opts: unknown,
+      cb: (err: null, addrs: Array<{ address: string; family: number }>) => void,
+    ) => cb(null, [{ address: "169.254.169.254", family: 4 }])) as unknown as typeof dns.lookup);
+    await expect(safeFetch("http://rebind.example.com/", { timeoutMs: 2000 })).rejects.toMatchObject({
+      code: "blocked_address",
+    });
+  });
+
+  it("blocks when any one of several records is private", async () => {
+    vi.spyOn(dns, "lookup").mockImplementation(((
+      _host: string,
+      _opts: unknown,
+      cb: (err: null, addrs: Array<{ address: string; family: number }>) => void,
+    ) =>
+      cb(null, [
+        { address: "93.184.216.34", family: 4 },
+        { address: "10.0.0.5", family: 4 },
+      ])) as unknown as typeof dns.lookup);
+    await expect(safeFetch("https://mixed.example.com/", { timeoutMs: 2000 })).rejects.toMatchObject({
+      code: "blocked_address",
+    });
+  });
+});

@@ -186,6 +186,102 @@ export default function PrivacyPage() {
             </ul>
           </section>
 
+          <section id="checkup" style={{ marginTop: 32 }}>
+            <h2 className="h2">11. 홈페이지 검색·AI 노출 간이 진단 서비스</h2>
+            <p>
+              회사는 로그인 없이 이용하는 홈페이지 간이 진단(/checkup) 서비스에서 아래와 같이 개인정보를 처리합니다.
+              이 서비스는 회원 서비스와 별도로 운영되며, 신청 직후 자동으로 메일을 보내지 않습니다.
+            </p>
+            <h3 className="h3">처리 목적</h3>
+            <ul>
+              <li>홈페이지 진단 정밀 보고서 이메일 발송</li>
+              <li>같은 사이트 반복 진단 방지 및 부정 이용(자동 신청 등) 방지</li>
+              <li>수업·교육 안내 발송 (별도 선택 동의한 경우에만)</li>
+            </ul>
+            <h3 className="h3">처리 항목</h3>
+            <ul>
+              <li>필수: 이메일, 홈페이지 주소, 접속 정보(IP 주소를 복원할 수 없게 암호화(해시)한 값)</li>
+              <li>선택: 회사명, 수업·교육 안내 수신 여부</li>
+              <li>진단 결과: 공개된 홈페이지 첫 화면에서 읽은 항목별 판정과 짧은 근거 문구(원문 HTML은 저장하지 않음)</li>
+            </ul>
+            <h3 className="h3">보유·이용 기간</h3>
+            <p>
+              보고서 발송 후 6개월 또는 신청일로부터 1년 중 이른 날까지 보관하며, 이후 매일 자동으로 파기합니다.
+              파기 요청 시에는 지체 없이 삭제합니다.
+            </p>
+            <h3 className="h3">처리 위탁</h3>
+            <table style={{ marginTop: 12, width: "100%", borderCollapse: "collapse" }}>
+              <thead>
+                <tr style={{ borderBottom: "2px solid var(--color-line)" }}>
+                  <th style={{ padding: 12, textAlign: "left" }}>수탁자</th>
+                  <th style={{ padding: 12, textAlign: "left" }}>위탁 업무</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[
+                  ["Vercel Inc.", "진단 서비스 웹 호스팅 · 서버 실행"],
+                  ["Supabase Inc.", "신청 기록 데이터베이스 보관"],
+                  ["Google LLC (Gmail)", "정밀 보고서 이메일 발송"],
+                ].map(([name, task]) => (
+                  <tr key={name} style={{ borderBottom: "1px solid var(--color-line)" }}>
+                    <td style={{ padding: 12, fontWeight: 600 }}>{name}</td>
+                    <td style={{ padding: 12 }}>{task}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <h3 className="h3">개인정보의 국외 이전 (개인정보 보호법 제28조의8)</h3>
+            <p>
+              위 수탁자는 국외에 서버를 두고 있어, 서비스 제공(계약 이행)에 필요한 범위에서 개인정보가 국외로 이전됩니다.
+            </p>
+            <table style={{ marginTop: 12, width: "100%", borderCollapse: "collapse" }}>
+              <thead>
+                <tr style={{ borderBottom: "2px solid var(--color-line)" }}>
+                  <th style={{ padding: 12, textAlign: "left" }}>이전받는 자 (연락처)</th>
+                  <th style={{ padding: 12, textAlign: "left" }}>이전 국가</th>
+                  <th style={{ padding: 12, textAlign: "left" }}>이전 항목</th>
+                  <th style={{ padding: 12, textAlign: "left" }}>이전 시기·방법</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[
+                  [
+                    "Vercel Inc. (vercel.com/legal/privacy-policy)",
+                    "미국 등 Vercel 서버 소재국",
+                    "이메일, 홈페이지 주소, 회사명(선택), 접속 정보",
+                    "진단 신청 시 네트워크를 통해 전송",
+                  ],
+                  [
+                    "Supabase Inc. (supabase.com/privacy)",
+                    "미국 등 Supabase 데이터 저장 소재국",
+                    "이메일, 홈페이지 주소, 회사명(선택), 암호화된 접속 정보, 진단 결과",
+                    "진단 신청 시 네트워크를 통해 전송·저장",
+                  ],
+                  [
+                    "Google LLC (policies.google.com/privacy)",
+                    "미국",
+                    "이메일, 회사명(선택), 진단 보고서 내용",
+                    "보고서 발송 시 이메일로 전송",
+                  ],
+                ].map(([who, country, items, how]) => (
+                  <tr key={who} style={{ borderBottom: "1px solid var(--color-line)" }}>
+                    <td style={{ padding: 12, fontWeight: 600 }}>{who}</td>
+                    <td style={{ padding: 12 }}>{country}</td>
+                    <td style={{ padding: 12 }}>{items}</td>
+                    <td style={{ padding: 12 }}>{how}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p style={{ marginTop: 12 }}>
+              이용 목적과 보유 기간은 위 &lsquo;처리 목적&rsquo;, &lsquo;보유·이용 기간&rsquo;과 같습니다.
+              국외 이전을 원하지 않으시면 진단을 신청하지 않으시면 되며, 이 경우 진단 서비스를 이용할 수 없습니다.
+              이미 신청한 기록의 삭제·처리정지는 개인정보 보호책임자(
+              <a href={`mailto:${b.privacyOfficerEmail}`}>{b.privacyOfficerEmail}</a>)에게 이메일로 요청하실 수 있으며,
+              회사는 지체 없이 조치합니다.
+            </p>
+          </section>
+
           <p style={{ marginTop: 48, color: "var(--color-mute)", fontSize: ".9rem" }}>
             최종 변경: {b.privacyVersion}
           </p>

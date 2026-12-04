@@ -115,6 +115,45 @@ export interface CardUpdate {
   created_at?: string;
 }
 
+/** checkup_requests 테이블 (0008) */
+export type CheckupStatus = "new" | "sent" | "rejected";
+
+export interface CheckupRequestRow {
+  id: string;
+  created_at: string;
+  url: string;
+  host: string;
+  final_url: string | null;
+  email: string;
+  company: string | null;
+  consent_version: string;
+  consent_at: string;
+  marketing_opt_in: boolean;
+  ip_hash: string | null;
+  result: Json | null;
+  status: CheckupStatus;
+  sent_at: string | null;
+}
+
+export interface CheckupRequestInsert {
+  id?: string;
+  created_at?: string;
+  url: string;
+  host: string;
+  final_url?: string | null;
+  email: string;
+  company?: string | null;
+  consent_version: string;
+  consent_at: string;
+  marketing_opt_in?: boolean;
+  ip_hash?: string | null;
+  result?: Json | null;
+  status?: CheckupStatus;
+  sent_at?: string | null;
+}
+
+export type CheckupRequestUpdate = Partial<CheckupRequestInsert>;
+
 /**
  * Database 타입.
  *
@@ -155,6 +194,12 @@ export interface Database {
             referencedColumns: ["id"];
           },
         ];
+      };
+      checkup_requests: {
+        Row: CheckupRequestRow;
+        Insert: CheckupRequestInsert;
+        Update: CheckupRequestUpdate;
+        Relationships: [];
       };
     };
     Views: Record<string, never>;

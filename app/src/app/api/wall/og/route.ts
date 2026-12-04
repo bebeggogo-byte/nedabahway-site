@@ -3,13 +3,14 @@
  * 주어진 URL을 서버에서 fetch 하여 Open Graph 메타데이터를 추출.
  *
  * body: { url }
- * - http/https URL만 허용
+ * - http/https URL만 허용, 내부망·메타데이터 주소 차단 (safeFetch)
  * - og:title / og:image / og:description 추출, 없으면 <title> 폴백
  * - 5초 타임아웃, 응답 본문은 앞부분만 읽어 파싱 (경량 정규식)
  * - 응답: { title, image, description }  (각 항목은 없으면 null)
  */
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { safeFetch, SafeFetchError } from "@/server/net/safe-fetch";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -100,14 +101,12 @@ export async function POST(request: Request) {
   }
   const { url } = parsed.data;
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
-
   let html = "";
   try {
-    const res = await fetch(url, {
-      signal: controller.signal,
-      redirect: "follow",
+    // SSRF-safe: connect-time address check, manual redirects re-validated per hop
+    const res = await safeFetch(url, {
+      timeoutMs: FETCH_TIMEOUT_MS,
+      maxBytes: MAX_HTML_BYTES,
       headers: {
         // 일부 사이트가 봇 차단 — 일반 UA 흉내
         "user-agent":
@@ -115,26 +114,27 @@ export async function POST(request: Request) {
         accept: "text/html,application/xhtml+xml",
       },
     });
-    if (!res.ok) {
+    if (res.status < 200 || res.status >= 300) {
       return NextResponse.json(
         { error: "fetch_failed", status: res.status },
         { status: 502 },
       );
     }
-    const contentType = res.headers.get("content-type") ?? "";
+    const contentType = res.headers["content-type"] ?? "";
     if (!contentType.includes("text/html")) {
       // HTML 이 아니면 메타 추출 불가 — 빈 결과 반환
       return NextResponse.json({ title: null, image: null, description: null });
     }
-    html = (await res.text()).slice(0, MAX_HTML_BYTES);
+    html = res.body;
   } catch (err) {
-    const aborted = err instanceof Error && err.name === "AbortError";
+    if (err instanceof SafeFetchError && (err.code === "invalid_url" || err.code === "blocked_address")) {
+      return NextResponse.json({ error: "invalid_url" }, { status: 400 });
+    }
+    const timedOut = err instanceof SafeFetchError && err.code === "timeout";
     return NextResponse.json(
-      { error: aborted ? "timeout" : "fetch_error" },
-      { status: aborted ? 504 : 502 },
+      { error: timedOut ? "timeout" : "fetch_error" },
+      { status: timedOut ? 504 : 502 },
     );
-  } finally {
-    clearTimeout(timer);
   }
 
   const title = extractMeta(html, "og:title") ?? extractTitle(html);
