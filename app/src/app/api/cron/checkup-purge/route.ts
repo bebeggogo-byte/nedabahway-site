@@ -3,22 +3,20 @@
  *
  * 보유기간: 보고서 발송 후 6개월 또는 신청일로부터 1년 중 이른 날.
  * Vercel Cron: vercel.json "/api/cron/checkup-purge" schedule "30 18 * * *" (KST 03:30)
- * 인증: Authorization: Bearer $CRON_SECRET (또는 수동 호출 시 service_role 키)
+ * 인증: Authorization: Bearer $CRON_SECRET 만 허용 (CRON_SECRET 미설정 시 항상 401)
  */
 import { NextResponse, type NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
-import { env } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
+/** Only the Vercel Cron secret is accepted (no service-role fallback for a delete job). */
 function isAuthorized(req: NextRequest): boolean {
-  const auth = req.headers.get("authorization") ?? "";
-  const token = auth.replace(/^Bearer\s+/i, "");
-  const cronSecret = process.env.CRON_SECRET;
-  if (cronSecret && token === cronSecret) return true;
-  if (token === env.supabase.serviceRoleKey && token !== "") return true;
-  return false;
+  const cronSecret = process.env.CRON_SECRET ?? "";
+  if (!cronSecret) return false;
+  const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
+  return token === cronSecret;
 }
 
 export async function GET(req: NextRequest) {

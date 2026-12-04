@@ -3,7 +3,7 @@
  */
 import dns from "node:dns";
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { assertSafeUrl, isPublicAddress, safeFetch, SafeFetchError } from "@/server/net/safe-fetch";
+import { assertSafeUrl, decodeBody, isPublicAddress, safeFetch, SafeFetchError } from "@/server/net/safe-fetch";
 
 describe("isPublicAddress", () => {
   it.each([
@@ -25,6 +25,7 @@ describe("isPublicAddress", () => {
     "fe80::1",
     "64:ff9b::7f00:1",
     "2002:7f00:1::1",
+    "192.88.99.1",
     "not-an-ip",
   ])("rejects %s", (ip) => {
     expect(isPublicAddress(ip)).toBe(false);
@@ -97,5 +98,33 @@ describe("connect-time DNS guard", () => {
     await expect(safeFetch("https://mixed.example.com/", { timeoutMs: 2000 })).rejects.toMatchObject({
       code: "blocked_address",
     });
+  });
+});
+
+describe("decodeBody charset handling", () => {
+  const korean = "제주 서귀포 감귤 체험농장 운영시간 안내 ".repeat(5);
+  const eucKr = (s: string) => {
+    // TextEncoder is UTF-8 only; build EUC-KR bytes by brute-force lookup over the decoder.
+    const dec = new TextDecoder("euc-kr");
+    const map = new Map<string, number[]>();
+    for (let a = 0xb0; a <= 0xc8; a++)
+      for (let b = 0xa1; b <= 0xfe; b++) map.set(dec.decode(new Uint8Array([a, b])), [a, b]);
+    const out: number[] = [];
+    for (const ch of s) out.push(...(ch.charCodeAt(0) < 0x80 ? [ch.charCodeAt(0)] : map.get(ch)!));
+    return Buffer.from(out);
+  };
+
+  it("honors a meta charset declared within the first 8 KB", () => {
+    const head = Buffer.from(`<html><head>${" ".repeat(4000)}<meta charset="euc-kr"></head><body>`);
+    expect(decodeBody(Buffer.concat([head, eucKr(korean)]), "text/html")).toContain("감귤 체험농장");
+  });
+
+  it("falls back to euc-kr when nothing is declared and UTF-8 yields many U+FFFD", () => {
+    const buf = Buffer.concat([Buffer.from("<html><body>"), eucKr(korean)]);
+    expect(decodeBody(buf, "text/html")).toContain("운영시간 안내");
+  });
+
+  it("keeps clean UTF-8 as is", () => {
+    expect(decodeBody(Buffer.from(`<p>${korean}</p>`), "text/html")).toContain("감귤 체험농장");
   });
 });

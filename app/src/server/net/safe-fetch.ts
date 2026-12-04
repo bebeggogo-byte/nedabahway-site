@@ -75,6 +75,7 @@ for (const [addr, prefix] of [
   ["172.16.0.0", 12],
   ["192.0.0.0", 24],
   ["192.0.2.0", 24],
+  ["192.88.99.0", 24], // 6to4 relay anycast
   ["192.168.0.0", 16],
   ["198.18.0.0", 15],
   ["198.51.100.0", 24],
@@ -218,21 +219,41 @@ function mapError(err: unknown, signal: AbortSignal): SafeFetchError {
 
 // ---------------------------------------------------------------- body decoding
 
-function pickCharset(contentType: string, head: Buffer): string {
+/** Declared charset from the Content-Type header or a <meta> in the first 8 KB; null if none. */
+function declaredCharset(contentType: string, head: Buffer): string | null {
   const fromHeader = /charset\s*=\s*["']?([\w-]+)/i.exec(contentType)?.[1];
   if (fromHeader) return fromHeader.toLowerCase();
-  const sniff = head.subarray(0, 2048).toString("latin1");
+  const sniff = head.subarray(0, 8192).toString("latin1");
   const fromMeta = /<meta[^>]+charset\s*=\s*["']?([\w-]+)/i.exec(sniff)?.[1];
-  return (fromMeta ?? "utf-8").toLowerCase();
+  return fromMeta ? fromMeta.toLowerCase() : null;
 }
 
-function decodeBody(buf: Buffer, contentType: string): string {
-  const charset = pickCharset(contentType, buf);
-  try {
-    return new TextDecoder(charset).decode(buf);
-  } catch {
-    return new TextDecoder("utf-8").decode(buf);
+/**
+ * Decode a body to a string. Honors a declared charset (e.g. euc-kr); when none is
+ * declared and UTF-8 produces many replacement characters, retries as euc-kr
+ * (common on older Korean sites). Exported for tests.
+ */
+export function decodeBody(buf: Buffer, contentType: string): string {
+  const charset = declaredCharset(contentType, buf);
+  if (charset) {
+    try {
+      return new TextDecoder(charset).decode(buf);
+    } catch {
+      // unknown label: fall through to UTF-8
+    }
   }
+  const utf8 = new TextDecoder("utf-8").decode(buf);
+  if (charset) return utf8;
+  let bad = 0;
+  for (const ch of utf8) if (ch === "\uFFFD") bad++;
+  if (bad > 20 || (utf8.length > 0 && bad / utf8.length > 0.01)) {
+    try {
+      return new TextDecoder("euc-kr").decode(buf);
+    } catch {
+      return utf8;
+    }
+  }
+  return utf8;
 }
 
 // ---------------------------------------------------------------- one hop

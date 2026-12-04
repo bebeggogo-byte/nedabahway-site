@@ -16,7 +16,8 @@ CREATE TABLE IF NOT EXISTS checkup_requests (
   created_at timestamptz NOT NULL DEFAULT now(),
 
   url text NOT NULL,                 -- 입력 주소(정규화)
-  host text NOT NULL,                -- 캐시·요청 제한용 호스트 (소문자, www. 제거)
+  host text NOT NULL,                -- 요청 제한용 호스트 (소문자, www. 제거)
+  cache_key text NOT NULL,           -- 결과 재사용 키: host + path (scheme·query·hash 제외)
   final_url text,                    -- 리다이렉트 후 최종 주소
   email text NOT NULL,
   company text,
@@ -27,6 +28,7 @@ CREATE TABLE IF NOT EXISTS checkup_requests (
 
   ip_hash text,                      -- sha256(salt + ip), 원 IP 미저장
   result jsonb,                      -- 간이 진단 결과 (원문 HTML 없음)
+  fetched boolean NOT NULL DEFAULT false, -- 실제로 외부 사이트를 읽었으면 true (캐시 재사용은 false)
 
   status text NOT NULL DEFAULT 'new'
     CHECK (status IN ('new', 'sent', 'rejected')),
@@ -39,6 +41,8 @@ CREATE INDEX IF NOT EXISTS idx_checkup_requests_host_created
   ON checkup_requests (host, created_at);
 CREATE INDEX IF NOT EXISTS idx_checkup_requests_created
   ON checkup_requests (created_at);
+CREATE INDEX IF NOT EXISTS idx_checkup_requests_cache_key_created
+  ON checkup_requests (cache_key, created_at);
 
 -- RLS: anon/authenticated 접근 없음. 시스템 관리자만 조회·상태 변경.
 ALTER TABLE checkup_requests ENABLE ROW LEVEL SECURITY;

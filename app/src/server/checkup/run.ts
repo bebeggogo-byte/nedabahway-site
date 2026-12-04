@@ -33,6 +33,16 @@ export function cacheHost(url: string): string {
   return new URL(url).hostname.toLowerCase().replace(/\.$/, "").replace(/^www\./, "");
 }
 
+/**
+ * Result-cache key: host without www + path (trailing slashes collapsed),
+ * no scheme/query/hash, so different pages of one site do not share a result.
+ */
+export function cacheKey(url: string): string {
+  const u = new URL(url);
+  const path = u.pathname.replace(/\/+$/, "") || "/";
+  return `${cacheHost(url)}${path}`;
+}
+
 // @MX:WARN: [AUTO] Parallel outbound requests sharing one abort budget
 // @MX:REASON: Secondary fetches must never throw; only the home fetch decides ok/unreachable
 export async function runCheckup(url: string, opts: RunOptions = {}): Promise<CheckupResult> {

@@ -278,3 +278,22 @@ describe("persistence decision (preview degrade)", () => {
     expect(memoryRateLimit("test-key", t + 3600_001 + 10)).toBe(true);
   });
 });
+
+describe("ip bucket and cache key", () => {
+  it("buckets IPv6 by /64 and keeps IPv4 whole", async () => {
+    const { ipBucket } = await import("@/server/checkup/limits");
+    expect(ipBucket("203.0.113.7")).toBe("203.0.113.7");
+    expect(ipBucket("::ffff:203.0.113.7")).toBe("203.0.113.7");
+    expect(ipBucket("2001:db8:1:2::5")).toBe("2001:db8:1:2::/64");
+    expect(ipBucket("2001:DB8:1:2:aaaa:bbbb:cccc:dddd")).toBe("2001:db8:1:2::/64");
+    expect(ipBucket("2001:db8::1")).toBe("2001:db8:0:0::/64");
+  });
+
+  it("cache key is host without www + path, ignoring scheme/query/hash/trailing slash", async () => {
+    const { cacheKey } = await import("@/server/checkup/run");
+    expect(cacheKey("https://www.Example.co.kr/")).toBe("example.co.kr/");
+    expect(cacheKey("http://example.co.kr")).toBe("example.co.kr/");
+    expect(cacheKey("https://example.co.kr/menu/?a=1#x")).toBe("example.co.kr/menu");
+    expect(cacheKey("https://example.co.kr/menu")).not.toBe(cacheKey("https://example.co.kr/about"));
+  });
+});

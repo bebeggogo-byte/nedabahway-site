@@ -8,8 +8,10 @@
  * Supabase/CHECKUP_IP_SALT 누락 또는 테이블 오류(미리보기 배포 등)면 진단만 하고 저장하지 않음 → saved:false
  * (이때는 인스턴스 메모리 기준 요청 제한만 적용)
  *
- * - 요청 제한(Supabase 기준): 같은 접속지 1시간 5회, 같은 사이트 24시간 10회, 전체 24시간 300회
- * - 같은 사이트 24시간 내 결과가 있으면 재사용 (남의 사이트를 두드리는 도구로 쓰이지 않게)
+ * - 행을 먼저 저장한 뒤, 자기 행까지의 행 수로 요청 제한을 판정(초과 시 자기 행 삭제 후 429)
+ *   · 같은 접속지(IPv4 주소 / IPv6 /64) 1시간 5회 — 모든 요청
+ *   · 같은 사이트 24시간 10회, 전체 24시간 300회 — 실제로 사이트를 읽은 요청(fetched)만
+ * - 같은 페이지(host+path) 24시간 내 결과가 있으면 재사용 (외부 요청 없음)
  * - 자동 메일 없음. 강사가 확인 후 수동 발송.
  */
 import { createHash } from "node:crypto";
@@ -17,8 +19,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
 import { env } from "@/lib/env";
 import { checkupBodySchema, CHECKUP_CONSENT_VERSION } from "@/server/checkup/schema";
-import { cacheHost, runCheckup } from "@/server/checkup/run";
-import { canPersist, memoryRateLimit } from "@/server/checkup/limits";
+import { cacheHost, cacheKey, runCheckup } from "@/server/checkup/run";
+import { canPersist, ipBucket, memoryRateLimit } from "@/server/checkup/limits";
 import { buildSummary } from "@/server/checkup/summary";
 import type { CheckupResult } from "@/server/checkup/rules";
 import type { Json } from "@/types/database";
@@ -85,13 +87,13 @@ export async function POST(req: NextRequest) {
   }
   const input = parsed.data;
   const host = cacheHost(input.url);
-  const ip = clientIp(req);
+  const bucket = ipBucket(clientIp(req));
   const salt = process.env.CHECKUP_IP_SALT ?? "";
 
   // ── degraded mode (e.g. Vercel preview): run the check, save nothing
   const degraded = async (why: string) => {
     console.warn(`[checkup] not saving request (${why}); running check without persistence`);
-    if (!memoryRateLimit(`ip:${ip}`) || !memoryRateLimit(`host:${host}`)) return rateLimited();
+    if (!memoryRateLimit(`ip:${bucket}`) || !memoryRateLimit(`host:${host}`)) return rateLimited();
     return respond(await runSafely(input.url, host), input.company, false);
   };
   if (
@@ -104,63 +106,96 @@ export async function POST(req: NextRequest) {
     return degraded("missing Supabase env or CHECKUP_IP_SALT");
   }
 
-  const ipHash = createHash("sha256").update(salt + ip).digest("hex");
+  const ipHash = createHash("sha256").update(salt + bucket).digest("hex");
+  const key = cacheKey(input.url);
   const db = createAdminClient();
-  const now = Date.now();
-  const hourAgo = new Date(now - HOUR).toISOString();
-  const dayAgo = new Date(now - 24 * HOUR).toISOString();
 
-  // ── rate limits (DB-counted so they hold across serverless instances)
-  const countSince = (col: "ip_hash" | "host" | null, val: string | null, since: string) => {
-    let q = db.from("checkup_requests").select("id", { count: "exact", head: true }).gte("created_at", since);
-    if (col && val) q = q.eq(col, val);
-    return q;
-  };
-  const [byIp, byHost, global] = await Promise.all([
-    countSince("ip_hash", ipHash, hourAgo),
-    countSince("host", host, dayAgo),
-    countSince(null, null, dayAgo),
-  ]);
-  const countErr = byIp.error ?? byHost.error ?? global.error;
-  if (countErr) return degraded(`count query failed: ${countErr.message}`);
-  if (
-    (byIp.count ?? 0) >= LIMIT_PER_IP_HOUR ||
-    (byHost.count ?? 0) >= LIMIT_PER_HOST_DAY ||
-    (global.count ?? 0) >= LIMIT_GLOBAL_DAY
-  ) {
-    return rateLimited();
-  }
-
-  // ── insert first (result null) so concurrent bursts are counted by the limits above
+  // ── 1. insert our own row first (result null, fetched false). Every limit below
+  //       counts rows up to and including our own created_at, so concurrent requests
+  //       see each other's rows and cannot all slip past (no check-then-insert race).
   const { data: row, error: insErr } = await db
     .from("checkup_requests")
     .insert({
       url: input.url,
       host,
+      cache_key: key,
       email: input.email,
       company: input.company ?? null,
       consent_version: CHECKUP_CONSENT_VERSION,
-      consent_at: new Date(now).toISOString(),
+      consent_at: new Date().toISOString(),
       marketing_opt_in: input.marketingOptIn ?? false,
       ip_hash: ipHash,
     })
-    .select("id")
+    .select("id, created_at")
     .single();
   if (insErr || !row) return degraded(`insert failed: ${insErr?.message ?? "no row"}`);
 
-  // ── 24h cache per host (unreachable results are not reused: often transient)
+  const own = new Date(row.created_at).getTime();
+  const ownIso = new Date(own).toISOString();
+  const hourBefore = new Date(own - HOUR).toISOString();
+  const dayBefore = new Date(own - 24 * HOUR).toISOString();
+  const dropOwnRow = () => db.from("checkup_requests").delete().eq("id", row.id);
+  /** Rows in (since, own created_at], optionally filtered. Includes our own row. */
+  const countUpToOwn = (since: string, filter: { ip_hash?: string; host?: string; fetched?: boolean }) => {
+    let q = db
+      .from("checkup_requests")
+      .select("id", { count: "exact", head: true })
+      .gt("created_at", since)
+      .lte("created_at", ownIso);
+    if (filter.ip_hash !== undefined) q = q.eq("ip_hash", filter.ip_hash);
+    if (filter.host !== undefined) q = q.eq("host", filter.host);
+    if (filter.fetched !== undefined) q = q.eq("fetched", filter.fetched);
+    return q;
+  };
+
+  // ── 2. per-IP limit (applies to every request, cached or not)
+  const byIp = await countUpToOwn(hourBefore, { ip_hash: ipHash });
+  if (byIp.error) {
+    await dropOwnRow();
+    return degraded(`count query failed: ${byIp.error.message}`);
+  }
+  if ((byIp.count ?? 0) > LIMIT_PER_IP_HOUR) {
+    await dropOwnRow();
+    return rateLimited();
+  }
+
+  // ── 3. 24h result reuse per page (unreachable results are not reused: often transient).
+  //       A reuse costs no outbound request, so host/global limits do not apply.
   const { data: cached } = await db
     .from("checkup_requests")
     .select("result")
-    .eq("host", host)
-    .gte("created_at", dayAgo)
+    .eq("cache_key", key)
+    .gte("created_at", dayBefore)
     .not("result", "is", null)
     .order("created_at", { ascending: false })
     .limit(5);
   const reusable = (cached ?? [])
     .map((r) => r.result as unknown as CheckupResult | null)
     .find((r) => r && (r.kind === "ok" || r.kind === "blocked"));
-  const result = reusable ?? (await runSafely(input.url, host));
+
+  let result: CheckupResult;
+  if (reusable) {
+    result = reusable;
+  } else {
+    // ── 4. fresh run: claim it (fetched = true) first, then count fetched rows up to ours
+    const { error: claimErr } = await db.from("checkup_requests").update({ fetched: true }).eq("id", row.id);
+    const [byHost, global] = claimErr
+      ? [null, null]
+      : await Promise.all([
+          countUpToOwn(dayBefore, { host, fetched: true }),
+          countUpToOwn(dayBefore, { fetched: true }),
+        ]);
+    const err = claimErr ?? byHost?.error ?? global?.error;
+    if (err || !byHost || !global) {
+      await dropOwnRow();
+      return degraded(`limit query failed: ${err?.message ?? "unknown"}`);
+    }
+    if ((byHost.count ?? 0) > LIMIT_PER_HOST_DAY || (global.count ?? 0) > LIMIT_GLOBAL_DAY) {
+      await dropOwnRow();
+      return rateLimited();
+    }
+    result = await runSafely(input.url, host);
+  }
 
   const { error: updErr } = await db
     .from("checkup_requests")

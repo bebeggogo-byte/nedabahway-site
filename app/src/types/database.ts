@@ -123,6 +123,7 @@ export interface CheckupRequestRow {
   created_at: string;
   url: string;
   host: string;
+  cache_key: string;
   final_url: string | null;
   email: string;
   company: string | null;
@@ -131,6 +132,7 @@ export interface CheckupRequestRow {
   marketing_opt_in: boolean;
   ip_hash: string | null;
   result: Json | null;
+  fetched: boolean;
   status: CheckupStatus;
   sent_at: string | null;
 }
@@ -140,6 +142,7 @@ export interface CheckupRequestInsert {
   created_at?: string;
   url: string;
   host: string;
+  cache_key: string;
   final_url?: string | null;
   email: string;
   company?: string | null;
@@ -148,6 +151,7 @@ export interface CheckupRequestInsert {
   marketing_opt_in?: boolean;
   ip_hash?: string | null;
   result?: Json | null;
+  fetched?: boolean;
   status?: CheckupStatus;
   sent_at?: string | null;
 }

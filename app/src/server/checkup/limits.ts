@@ -7,6 +7,25 @@
  * used as an unthrottled fetcher.
  */
 
+import net from "node:net";
+
+/**
+ * Rate-limit bucket for a client IP: IPv4 → full address, IPv6 → its /64 prefix
+ * (one subscriber usually owns a whole /64, so per-address limits are trivial to dodge).
+ */
+export function ipBucket(ip: string): string {
+  const v = ip.trim().toLowerCase();
+  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(v);
+  if (mapped) return mapped[1]!;
+  if (net.isIP(v) !== 6) return v;
+  const [head = "", tail] = v.split("::");
+  const left = head ? head.split(":") : [];
+  const right = tail ? tail.split(":") : [];
+  const groups =
+    tail === undefined ? left : [...left, ...Array(8 - left.length - right.length).fill("0"), ...right];
+  return `${groups.slice(0, 4).map((g) => parseInt(g, 16).toString(16)).join(":")}::/64`;
+}
+
 export interface PersistenceEnv {
   supabaseConfigured: boolean;
   serviceRoleKey: string;
