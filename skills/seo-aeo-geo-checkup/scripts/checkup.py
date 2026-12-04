@@ -266,11 +266,12 @@ def marketing_facts(page, final, raw_text, rtext):
         hit = next((h for h in hrefs if re.search(pat, h, re.I)), None)
         if hit:
             channels[name] = hit
-    alt = [l.get("hreflang") for l in page.links if l.get("rel", "").lower() == "alternate" and l.get("hreflang")]
+    hreflang_names = {"en": "영어", "zh": "중국어", "ja": "일본어"}
+    alt = {hreflang_names.get(l["hreflang"].lower().split("-")[0]) for l in page.links
+           if l.get("rel", "").lower() == "alternate" and l.get("hreflang")} - {None}
     text = rtext or raw_text
     langs = sorted({n for n, pat in LANG_HINTS.items()
-                    if any(re.search(pat, h, re.I) for h in hrefs) or re.search(pat, text[-3000:], re.I)} |
-                   {h for h in alt if h})
+                    if any(re.search(pat, h, re.I) for h in hrefs) or re.search(pat, text[-3000:], re.I)} | alt)
     phones = sorted(set(re.findall(r"0\d{1,2}[-. )]\d{3,4}[-. ]\d{4}", text)))[:3]
     return {
         "title": page.title, "description": page.meta.get("description", ""),

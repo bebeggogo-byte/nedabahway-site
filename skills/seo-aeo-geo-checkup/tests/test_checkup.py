@@ -109,6 +109,16 @@ class MarketingTest(unittest.TestCase):
         self.assertEqual(m["price_mentions"], 1)
         self.assertEqual(m["html_lang"], "ko")
 
+    def test_hreflang_codes_become_language_names(self):
+        html = ('<html><head><link rel="alternate" hreflang="ko-KR" href="https://x/">'
+                '<link rel="alternate" hreflang="x-default" href="https://x/">'
+                '<link rel="alternate" hreflang="zh-Hans" href="https://x/zh/">'
+                '<link rel="alternate" hreflang="en" href="https://x/en/"></head><body>안녕</body></html>')
+        p = c.Page()
+        p.feed(html)
+        m = c.marketing_facts(p, "https://x", p.visible_text(), None)
+        self.assertEqual(m["other_languages"], ["영어", "중국어"])
+
 
 if __name__ == "__main__":
     unittest.main()
