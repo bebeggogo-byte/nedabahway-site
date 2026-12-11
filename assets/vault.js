@@ -38,9 +38,22 @@
     document.close();
   }
 
-  function storedKey() { try { return localStorage.getItem(KEY_STORE); } catch (e) { return null; } }
-  function storeKey(key) { crypto.subtle.exportKey('raw', key).then(function (raw) { try { localStorage.setItem(KEY_STORE, bufToB64(raw)); } catch (e) { /* private mode */ } }); }
-  function forget() { try { localStorage.removeItem(KEY_STORE); } catch (e) { /* noop */ } }
+  // Several keys can be remembered (site archive, instructor-only edu pages, ...).
+  var KEYS_STORE = 'nw:vault:ks';
+  function storedKeys() {
+    var list = [];
+    try { list = JSON.parse(localStorage.getItem(KEYS_STORE) || '[]'); } catch (e) { list = []; }
+    try { var old = localStorage.getItem(KEY_STORE); if (old && list.indexOf(old) < 0) list.push(old); } catch (e) { /* noop */ }
+    return list;
+  }
+  function storeKey(key) {
+    crypto.subtle.exportKey('raw', key).then(function (raw) {
+      var b = bufToB64(raw), list = storedKeys().filter(function (k) { return k !== b; });
+      list.unshift(b);
+      try { localStorage.setItem(KEYS_STORE, JSON.stringify(list.slice(0, 5))); localStorage.removeItem(KEY_STORE); } catch (e) { /* private mode */ }
+    });
+  }
+  function forget() { try { localStorage.removeItem(KEY_STORE); localStorage.removeItem(KEYS_STORE); } catch (e) { /* noop */ } }
 
   function ready() {
     var node = document.getElementById('nw-vault-data');
@@ -74,12 +87,12 @@
       }).catch(function () { fail('비밀번호가 맞지 않습니다.'); });
     });
 
-    var saved = storedKey();
-    if (saved) {
-      b64ToBuf(saved).then(importKey).then(tryKey).then(show).catch(function () { forget(); lock.hidden = false; input.focus(); });
-    } else {
-      lock.hidden = false; input.focus();
+    var saved = storedKeys();
+    function trySaved(n) {
+      if (n >= saved.length) { lock.hidden = false; input.focus(); return; }
+      b64ToBuf(saved[n]).then(importKey).then(tryKey).then(show).catch(function () { trySaved(n + 1); });
     }
+    trySaved(0);
   }
 
   window.NWVault = { forget: forget };
