@@ -5,6 +5,7 @@
  *   VAULT_PASSWORD=... node scripts/vault.mjs encrypt   # lock every private page
  *   VAULT_PASSWORD=... node scripts/vault.mjs decrypt   # restore plaintext locally
  *   node scripts/vault.mjs list                          # show what would be locked
+ *   VAULT_PASSWORD=... node scripts/vault.mjs encrypt edu/   # only pages under a prefix
  *
  * Private = every .html tracked by git except the public set in
  * scripts/vault-public.txt and the folders that never deploy. A locked page is
@@ -36,7 +37,8 @@ const pub = new Set(
 );
 const tracked = execSync('git -c core.quotepath=off ls-files -z -- "*.html"', { maxBuffer: 1 << 28 })
   .toString('utf8').split('\0').filter(Boolean);
-const targets = tracked.filter((p) => !NEVER_DEPLOYED.test(p) && !pub.has(p));
+const only = process.argv[3] || '';  // optional path prefix, e.g. edu/ (pages under it can use their own password)
+const targets = tracked.filter((p) => !NEVER_DEPLOYED.test(p) && !pub.has(p) && p.startsWith(only));
 
 if (mode === 'list') {
   targets.forEach((p) => console.log(p));

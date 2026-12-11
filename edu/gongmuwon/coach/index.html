@@ -4,46 +4,30 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow">
-<title>면접노트[공무원] 강사 화면</title>
+<meta name="nw-vault" content="1">
+<title>비공개 자료실 | 네다바웨이</title>
 <meta name="theme-color" content="#f1ede5">
-<link rel="stylesheet" href="/assets/gongmuwon.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" media="print" onload="this.media='all'">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/assets/vault.css">
+<script src="/assets/vault.js" defer></script>
 </head>
 <body>
-<div class="wrap">
-<div class="top"><a href="/" aria-label="네다바웨이 홈"><img class="logo" src="/assets/brand/nw-wordmark-color.png" width="1128" height="180" alt="NEDABAHWAY"></a><a href="/edu/gongmuwon/">학생 화면</a></div>
-<header class="head">
-  <h1>면접노트[공무원] 강사 화면</h1>
-  <p>학생마다 쓴 글 전체를 엮어 보고, 무엇을 컨설팅할지 찾아 줍니다. 「수업 화면에 띄우기」에는 이름이 나오지 않습니다.</p>
-</header>
-<noscript><p class="box strong">이 화면은 JavaScript가 켜져 있어야 쓸 수 있습니다.</p></noscript>
-<main class="wrap" style="padding:0">
-  <form class="field" id="lockForm">
-    <label for="pw">비밀번호</label>
-    <p class="q">비밀번호는 서버에서 확인합니다. STARCP 강사 화면과 같은 비밀번호입니다.</p>
-    <input id="pw" type="password" autocomplete="current-password" required>
-    <div class="btns"><button class="btn pri" type="submit">열기</button></div>
-    <p class="msg" id="lockMsg" role="status" style="color:var(--warn)"></p>
-  </form>
-  <div id="board" class="wrap" style="padding:0" hidden>
-    <div class="field">
-      <label for="cls">반</label>
-      <select id="cls"></select>
-      <div class="btns">
-        <button class="btn sm pri" type="button" data-view="students">학생별 컨설팅</button>
-        <button class="btn sm" type="button" data-view="board">수업 화면에 띄우기</button>
-        <button class="btn sm" type="button" id="reload">새로 고침</button>
-        <button class="btn sm" type="button" id="copyShare">전체 컨설팅 메모 복사</button>
-        <button class="btn sm" type="button" id="logout">잠그기</button>
-      </div>
-      <p class="q" id="stamp"></p>
-      <p class="msg" id="copyMsg" role="status"></p>
-    </div>
-    <div id="result" class="wrap" style="padding:0"></div>
-  </div>
-</main>
+<header class="nw-lock__head"><a href="/" aria-label="네다바웨이 홈"><img src="/assets/brand/nw-wordmark-color.png" width="1128" height="180" alt="NEDABAHWAY"></a></header>
+<main id="main" class="nw-lock__main">
+<div id="nw-lock" class="nw-lock" hidden>
+<h1>비공개 자료실</h1>
+<p>이 페이지는 잠겨 있습니다. 비밀번호를 입력하면 열립니다.</p>
+<form autocomplete="off">
+<label for="nw-pw">비밀번호</label>
+<input id="nw-pw" type="password" autocomplete="current-password" required>
+<label class="nw-lock__remember"><input type="checkbox" checked> 이 기기에서 기억하기</label>
+<p class="nw-lock__err" hidden></p>
+<button type="submit">열기</button>
+</form>
+<p class="nw-lock__back"><a href="/">공개 사이트로 돌아가기</a></p>
 </div>
-<script src="/assets/js/supabase-config.js"></script>
-<script src="/assets/gongmuwon-coach.js"></script>
+<noscript><p class="nw-lock__err">JavaScript가 필요합니다.</p></noscript>
+</main>
+<script type="text/plain" id="nw-vault-data">GN8+K8peU8wFJT2JEDAVpT0EZFABNnMYGp6JBNvr2FM7QGO7DXmrTq7y80GZv9mIOdFer7JzWXjjGqzkYYyVZ9lcfDCEfmofu5E29129tP926qBzgerjqS9NKbsYw8qdMzc3HK23VhZiGBJtofxTa6ibv79nnzpapxxNV0hz01viAyczTjI15lfRnJOSf3FST3dBDdtCCKkK2NcLCxcks/mlbe0WoLnzVA7IUGuuKg/sf3tYHmihBZJD7wPM/F4dnBYQ/e3Jov6qAOzyV3TR5W+Hrc0qtAWIIjN1m8C9BQ9XXwMp1vrG1Ry+rNRRHf8yXEIpRLd/jBdAyS1a1YglJ8KqFhPCKK4I/I0aNaZZupk7fIRq7mSbdEYAA718m9H9TaViv2JtaW2wI5AzLbK+AB3G/L/7XUiq/DqlEDejurdKzoXamRTEhqQp/YQ+trc21hpHiFr+igo8n7yFpn675OmhyZMlCbFXIGtyVJfNQRRYpQoI64n7WtI9OxkCqI5TE/i3dy8qE+CC5o+z26xDQ2PrBTTbKGv1lH4s9aSsPYjHQhLOHAAS9MfmOUfhqKPmnKOqOW4FfAkS//WE5vJJGQc76W2NZxPaa36wkwIFzTutrpGMnjD5lyiE0Zq2C9U13G8fetTglo/frEd0mSFHTnEyG7MQoBjipAjkAv1vnY6/85QLBD45LVyZrAIYkRGhMEEuLit5oCLClq5D5ODJjZ7AQ382jnUA4HNagAKbTdBIALgt24nsY8zU5BbF2B9Scitfw+3gvry2w+tccgqHfLtTjrNJJpP9ouJDhxHTngZVfLaYolSIDPW6afsC4rah3YwzCLILIUcRUpq9QKlbGIzHpaqA4vYmmdMCGYzjgStorViFzSNQSpxgxJEfdIL+jgRHOjOICza/L2hf9mavPdmJgBbKR9fEwKuAfGBm7JWrDtbwqWi/cS7Ra+Sl7nBcjgMkKXWwvitFPM0E96lSF48us+6rAU7ihpj4sek2i+d0ME4yukAT9tdaAepVMBXpjmapPVMpFzrsewVDlMf+CS/SN+egasT74Osle5sZHCra2zh0v3RZ9KG/oUIdsXpvB4cWECg1Rck862rY/jy3CQFrJNttbX43NN2MfwATHavIotuBdHzyGPKf5P5SWndcRmMhdBUE/ZdJsSyc0rmPtt6I27bvOq8SnkmqJDZnXVNMkh0gDKMyjQq9TeIxay7+S1vqC+f+6AY3xma+1bAHfyPHXBuHBxBhLBymsqz7T08gvyxNuSGqwZaFsRsvIfiQEQJv9CBn81h4FbRKzkWONJfiezM2s9wwWV1/qoPj+NdS9dimSaN50m+8/jv2Mbw49rgKf7v6/Nl44qAe4LF4zZFbmcSPYj6scnMJmVkTwY7F988ygCMGhocQP4mB5p7szxEMJp4VRP7dxijmIrEMHfB2A6bLlbQI2ZrtJYtPYjgjq8rnDCNS1kkhcNsSXWg/YFdxXzff6VegLRLFnVeh/+/KSFzVw5aXUD2NeD+rtuwDG4RlVLinD8qcQlwhKlJ5LmE7uwRBaRLpwdr72WpWQKJn8mx6D6WXq2JaLQP4hRYXWksmC+LA0DY6TPNvBAosU5opbAnCHy6djQOyajVRT6HRwOYkGXxdwlEKOVLb6aP5JRW7t9C8EdEgK56EZRZW22en</script>
 </body>
 </html>

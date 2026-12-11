@@ -1,61 +1,33 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>영상 교실 대시보드</title>
-<meta name="description" content="학생 손그림·대답·목소리를 모아 이야기와 ChatGPT·Gemini 영상 프롬프트를 만드는 선생님 화면">
-<meta name="robots" content="noindex, nofollow">
-<link rel="stylesheet" href="av.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="nw-vault" content="1">
+<title>비공개 자료실 | 네다바웨이</title>
+<meta name="theme-color" content="#f1ede5">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/assets/vault.css">
+<script src="/assets/vault.js" defer></script>
 </head>
 <body>
-<main class="wide">
-  <div class="topbar">
-    <h1>영상 교실 대시보드</h1>
-    <div class="row" style="flex:0 0 auto">
-      <a class="btn" href="screen.html" target="_blank" rel="noopener">상영 모드</a>
-      <button type="button" id="logout" class="hidden">로그아웃</button>
-    </div>
-  </div>
-  <div id="notready" class="card hidden"><p><b>Supabase 키가 비어 있습니다.</b> <code>edu/ai-video/av-config.js</code> 에 anon 키를 넣어 주세요. 설치 방법은 <code>SETUP-AIVIDEO.md</code> 에 있습니다.</p></div>
-
-  <section id="login" class="hidden">
-    <div class="row">
-      <div class="card">
-        <h2>학급 열기</h2>
-        <label for="lc">학급 코드</label><input id="lc" type="text" maxlength="4" autocomplete="off">
-        <label for="lp">PIN</label><input id="lp" type="password" maxlength="12" autocomplete="current-password">
-        <button type="button" id="loginBtn" class="primary block">열기</button><div id="lmsg"></div>
-      </div>
-      <div class="card">
-        <h2>새 학급 만들기</h2>
-        <label for="nt">학급 이름</label><input id="nt" type="text" maxlength="80" placeholder="예: 제주고 특수학급 AI 영상 4일">
-        <label for="np">PIN (4~12자, 잊지 마세요)</label><input id="np" type="password" maxlength="12" autocomplete="new-password">
-        <button type="button" id="createBtn" class="block">만들기</button><div id="cmsg"></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="dash" class="hidden">
-    <p id="classline" class="muted"></p>
-    <div class="tabs" role="tablist">
-      <button type="button" role="tab" data-tab="cast" aria-selected="true">고정 인물 현황</button>
-      <button type="button" role="tab" data-tab="students" aria-selected="false">학생별 제작</button>
-      <button type="button" role="tab" data-tab="dreams" aria-selected="false">학급 꿈 모음</button>
-      <button type="button" role="tab" data-tab="setup" aria-selected="false">학급 설정·QR</button>
-      <button type="button" id="refresh">새로고침</button>
-    </div>
-    <div id="tab-cast"></div>
-    <div id="tab-students" class="hidden"></div>
-    <div id="tab-dreams" class="hidden"></div>
-    <div id="tab-setup" class="hidden"></div>
-  </section>
+<header class="nw-lock__head"><a href="/" aria-label="네다바웨이 홈"><img src="/assets/brand/nw-wordmark-color.png" width="1128" height="180" alt="NEDABAHWAY"></a></header>
+<main id="main" class="nw-lock__main">
+<div id="nw-lock" class="nw-lock" hidden>
+<h1>비공개 자료실</h1>
+<p>이 페이지는 잠겨 있습니다. 비밀번호를 입력하면 열립니다.</p>
+<form autocomplete="off">
+<label for="nw-pw">비밀번호</label>
+<input id="nw-pw" type="password" autocomplete="current-password" required>
+<label class="nw-lock__remember"><input type="checkbox" checked> 이 기기에서 기억하기</label>
+<p class="nw-lock__err" hidden></p>
+<button type="submit">열기</button>
+</form>
+<p class="nw-lock__back"><a href="/">공개 사이트로 돌아가기</a></p>
+</div>
+<noscript><p class="nw-lock__err">JavaScript가 필요합니다.</p></noscript>
 </main>
-<div id="printArea" aria-hidden="true"></div>
-<script src="/assets/qrcode.js"></script>
-<script src="av-config.js"></script>
-<script src="av.js"></script>
-<script src="prompts.js"></script>
-<script src="teacher.js"></script>
+<script type="text/plain" id="nw-vault-data">86uXPA2YEcH4svPft9Ae5DzkBPcjNGzvK9lF6zZC06FN6jb7TYmNOQZL2Eci9LjfjZODfdJjJZncNLdFN0BeD1NpyHEO1oCeuy3nrjHawKvIy3Z5dLzjqbHKRlNnmh7SAqRR9dC1HAiKNfFNmzPtspIPOFqaoMpdnxGDQAf8wxU+2PQzOptqfleKEhr8ejqhAeqseeBvEEM8HqOiNwroWawKhsGWzr9HexfrYZJLKT1CSIlAvxpA9PBRprTuihIDH45QVEdYBt43Hg7MTM3uEwUigVrkFxPphyJELAPvgWmU4L30X/8RyvzHtH5ZtBawpX8+LOe80rrQ8WWTPxQIHFsjWSeaemCsX9jpzXJGMDIErP1LbeR/czPJmWOWQD+JP88vryBLkr3S2k9caFhYxL60wxkWZQEQAV984QuYh2pRW06HQ0UcbzuGZIqJrP7JVm3Lc8veq62JozlunuEFV8z0diedpovlJNahOE3y0n9rYZ40z3zao2rnWNGADJX4KC2NNEybQZZaK3jlg1u8TJ0FWPuCxQOAzTJMRcfR5WDxen8L0K+H/OpWlud96vBeSzRPdjyAgS4Wo+oeb9aY6nIZruBBIN52pUr/UzfwVPSyhNJVnieFzpJVvZLEDVTDil+Oj07mLAAVKv+weGL29ogaoCiHzelvxmtUb/mZil6Sgtviq+iByz9El4SCQoD+MDx+xIZgACHOZuGii208a7adCZ/V903V1bnU7+UqW47DKfq8jhN7bERd4wkK8ugZg0n0j+YGPT2J6KcBioqJ6ne1Wv8gCuiFgWQ7HKT+337GGJfNAqLDC7E7AB+BsN5TWGxbSBHLrL0nPGGDeDgUfsypI8k+PjwxMk53txG6QpnOKFJFHy/uzJAURGvDw9xJPAYqGrlVkEVTfdBlm86OlRTrFFq8ABTdcuuOnkZICquS38wJfpeVi7tLe1XNljvHVnLFNZpCj8eOg0O0JuV+hEdc3wNFSs5jvdfwThAvCoZ8ZgwpEbBghEUZwHNhDL4QpP/0oUjX0IlqaDi0jmRadRDo9RiMkubCwfQbcVC/doR+801o3fUHatuep6Ma4j9LaGFKHm33EXU+MVpWlaUpUE0C1IGuPma6O2uV6yV4o1wXs5RFmOuVlu0yGtC3tMXi8muQuPBm3OeHkDQGO4iNRJZDhOfLKfHRmeTDKujxzqocM2GjY9YhGVnEDZTi72njdFzrxHn0A9b1lFHGDteDKxmjXqBW6kxvPHLk1ERhWBW8DrhS1QJEsJDnYwDTrSVqlr/l2w3LTdx7GchB6C60uLhyTl/e9aqiEJzEQ/Hb4cYib0efpVUf4W1BGCgyTwyshdEdUhBSfe/ydN8usP6r+B9/AdEo5rzTtygfmQ+V4QK+Z0KFRRR3Oh+mnbt9SIbR/vvS3IY99NxliFv5oOfRS0z5Ae/BzLNbuywL1GDq05M++dd7kdNV2LCEbf/GtoRshRjhNHwemCHnHjwE1gMn3PuELxBZgPAnIbqIxLigV8TY0SqyZ2w3QxrY4kBECKezUHq4Dh6wFqvybTA6d1bAqp9E+mVl3/kUEZVfc3qDt/P1mbEcVB3QeRVO1nz/cICMtiiCDsTa94O8tOzH6h8WewXM7x7O3tXoeUXTIFIwe7mAGKmqHVvS5/oWxLcoHWterKOIEDprfIFi+ATvdIJBBg==</script>
 </body>
 </html>
