@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>레디로그 엔진 데모</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<style>
+/* VOICE work: a technical demo shown to startup reviewers, calm and exact
+   IDEA an evaluation lab notebook: each engine is a bench with its own instrument and a ruled readout
+   PICTURE the live scoring bench (answer in, five scores + verification stamp out), then chain, dumbbells, token, money chart
+   COLOUR white ground, ink #14161a, deep teal #0b5d63 leading, brick #b3261e only for rejection; night #0d1416
+   TYPE Noto Serif KR 700 for titles and big figures + Pretendard for text
+   LAYOUT laptop: answer left / readout right in first screen; each later bench text+instrument side by side; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e7ecec);--mute:light-dark(#5b6168,#9aa6a8);--rule:light-dark(#dcdfe2,#25333a);--teal:light-dark(#0b5d63,#5fb8bd);--tint:light-dark(#eef5f5,#122126);--bad:light-dark(#b3261e,#f08a7e);--badt:light-dark(#fbeeec,#2a1614)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Noto Serif KR",serif;letter-spacing:-.02em;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,46px);margin:0 0 8px}
+h2{font-size:clamp(24px,3vw,32px);margin:0 0 6px}
+h3{font-size:17px;margin:0 0 8px}
+p{margin:0 0 12px;max-width:68ch}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{color:var(--mute);font-size:17px}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px)}
+.nav a{flex:none;color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:6px;font-size:15px}
+.nav a:hover{background:var(--tint)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(18px,3vw,40px);align-items:start}
+.panel{border:1px solid var(--rule);border-radius:10px;padding:18px;background:var(--bg)}
+.tinted{background:var(--tint);border-color:transparent}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+textarea,select,input[type=text]{width:100%;font-family:inherit;font-size:16px;line-height:1.5;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:10px}
+textarea{min-height:190px;resize:vertical}
+input[type=range]{width:100%;accent-color:var(--teal);height:32px}
+button{font-family:inherit;font-weight:600;font-size:15px;line-height:1;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--teal);background:var(--teal);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--teal)}
+button:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid color-mix(in srgb,var(--teal) 55%,transparent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.chk{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink);margin:12px 0 0;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--bad)}
+.sig{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px;margin-bottom:14px}
+.sig div{border-top:2px solid var(--ink);padding-top:6px}
+.sig b{display:block;font:700 26px/1.1 "Noto Serif KR",serif;white-space:nowrap}
+.sig span{font-size:13px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}
+.chip{font-size:13px;padding:3px 10px;border-radius:99px;border:1px solid var(--rule);color:var(--mute)}
+.chip.on{background:var(--teal);border-color:var(--teal);color:var(--bg)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dots{display:inline-flex;gap:3px;vertical-align:middle}
+.dots i{width:12px;height:12px;border-radius:3px;background:var(--rule)}
+.dots i.f{background:var(--teal)}
+q{color:var(--mute);font-size:14px}
+.stamp{margin-top:14px;padding:12px 14px;border-radius:8px;font-weight:600;background:var(--tint);color:var(--teal);border:1px solid var(--teal)}
+.stamp.bad{background:var(--badt);color:var(--bad);border-color:var(--bad)}
+.stamp small{display:block;font-weight:400;color:inherit;margin-top:4px}
+.chain{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x mandatory}
+.blk{flex:none;width:210px;scroll-snap-align:start;border:1px solid var(--rule);border-radius:10px;padding:12px;font-size:13px;position:relative;background:var(--bg)}
+.blk.broken{border-color:var(--bad);background:var(--badt)}
+.blk .k{font-weight:700;font-size:14px}
+.blk code{display:block;color:var(--mute);overflow-wrap:anywhere;font-size:12px}
+.blk .lnk{color:var(--teal)}
+.blk.broken .lnk{color:var(--bad)}
+.dumb{display:grid;grid-template-columns:7em minmax(0,1fr) 4.5em;gap:10px;align-items:center;margin:10px 0}
+.track{position:relative;height:28px;border-bottom:1px solid var(--rule)}
+.track .seg{position:absolute;top:12px;height:4px;background:color-mix(in srgb,var(--teal) 45%,transparent)}
+.track .dot{position:absolute;top:7px;width:14px;height:14px;border-radius:50%;transform:translateX(-50%)}
+.track .b{background:var(--bg);border:2px solid var(--mute)}
+.track .e{background:var(--teal)}
+.scale{display:grid;grid-template-columns:7em minmax(0,1fr) 4.5em;gap:10px;font-size:12px;color:var(--mute)}
+.scale div:nth-child(2){display:flex;justify-content:space-between}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px}
+.kpi{border-top:2px solid var(--ink);padding-top:8px}
+.kpi .big{font-size:clamp(26px,3vw,34px);white-space:nowrap}
+.kpi span{display:block;font-size:13px;color:var(--mute)}
+.tok{font-family:ui-monospace,Menlo,monospace;font-size:13px;overflow-wrap:anywhere;background:var(--tint);padding:10px;border-radius:8px;margin-top:10px}
+.tl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 0;border-top:3px solid var(--teal)}
+.tl div{padding-top:8px;font-size:14px}
+.tl b{display:block;font-family:"Noto Serif KR",serif;font-size:20px}
+.fig{position:relative;min-height:320px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Pretendard,system-ui,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.scroll{overflow-x:auto}
+.note{font-size:13px;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin:6px 0}
+.legend i{display:inline-block;width:14px;height:10px;margin-right:6px;vertical-align:middle}
+hr{border:0;border-top:1px solid var(--rule);margin:0}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.dumb,.scale{grid-template-columns:5.2em minmax(0,1fr) 3.8em}.tl b{font-size:17px}}
+@media(prefers-reduced-motion:no-preference){.blk.new{animation:drop .4s ease-out}@keyframes drop{from{transform:translateY(-8px);opacity:0}to{transform:none;opacity:1}}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:18px">
+ <div class="wrap">
+  <h1>레디로그 엔진을 직접 눌러보기</h1>
+  <p class="lede">사업계획서의 핵심 기술 다섯 가지와 재무모델을 그대로 옮긴 실행 데모입니다. 답변을 고치면 채점이, 원장을 위조하면 검증이, 기관 수를 바꾸면 50개월 손익이 즉시 다시 계산됩니다.</p>
+ </div>
+</header>
+<nav class="nav" aria-label="섹션">
+ <a href="#lab">① 채점과 근거 검증</a><a href="#ledger">② 증빙 원장</a><a href="#cohort">③ 기수 성과보고</a><a href="#attest">④ 취업 확인 링크</a><a href="#money">⑤ 50개월 재무모델</a>
+</nav>
+
+<section class="band" id="lab">
+ <div class="wrap grid">
+  <div>
+   <h2>답변 한 번이 점수와 근거로</h2>
+   <p class="note">예시 답변입니다. 직접 고쳐 써 보세요. 숫자를 지우거나 "것 같습니다"를 넣으면 점수가 바뀝니다.</p>
+   <label for="q">면접 질문</label>
+   <select id="q"><option>어려운 상황을 해결한 경험을 말해 주세요.</option><option>우리 회사에 지원한 이유는 무엇인가요?</option><option>동료와 갈등이 있었던 경험이 있나요?</option></select>
+   <label for="ans">참여자 답변 (음성인식 결과라고 가정)</label>
+   <textarea id="ans">저는 당시 물류센터에서 신입 교육을 맡았습니다. 목표는 석 달 안에 그만두는 신입을 줄이는 것이었습니다. 제가 첫 주 체크리스트를 만들고 매일 10분씩 질문 시간을 진행했습니다. 결과적으로 3개월 이탈자가 12명에서 5명으로 줄었습니다. 음 어 그 부분은 좀 아쉬웠던 것 같습니다.</textarea>
+   <label for="dur">답변 길이 <b id="durv"></b></label>
+   <input type="range" id="dur" min="15" max="90" value="28">
+   <label class="chk"><input type="checkbox" id="fake"> AI가 근거 문장을 지어낸 경우로 바꾸기</label>
+  </div>
+  <div class="panel tinted" aria-live="polite">
+   <h3>발화 신호 <span class="note">AI가 아닌 규칙 계산</span></h3>
+   <div class="sig" id="sig"></div>
+   <div class="chips" id="star"></div>
+   <h3>5차원 채점 초안</h3>
+   <div class="scroll"><table class="stack"><thead><tr><th>차원</th><th>점수</th><th>근거 문장(발화 원문)</th></tr></thead><tbody id="scores"></tbody></table></div>
+   <div class="stamp" id="stamp"></div>
+   <div class="row"><button id="rec">이 세션을 원장에 기록</button><span class="note" id="recmsg"></span></div>
+  </div>
+ </div>
+ <div class="wrap"><p class="note" style="margin-top:14px">데모의 점수는 신호에서 나온 규칙 초안입니다. 실제 서비스에서는 이 자리에 AI 채점이 들어가고, 근거 검증과 원장 기록은 여기서 보는 그대로 작동합니다.</p></div>
+</section>
+<hr>
+
+<section class="band" id="ledger">
+ <div class="wrap grid">
+  <div>
+   <h2>한 건만 고쳐도 사슬이 끊어집니다</h2>
+   <p>세션 하나가 기록 하나입니다. 각 기록은 바로 앞 기록의 지문(SHA-256 해시)을 품고 있어서, 지난 점수를 몰래 바꾸면 그 뒤가 모두 검증에 실패합니다. 블록체인 없이 데이터베이스 한 테이블로 구현됩니다.</p>
+   <div class="row"><button class="ghost" id="tamper">첫 기록의 점수를 몰래 5점으로 고치기</button><button class="ghost" id="restore">원래대로</button></div>
+   <div class="stamp" id="lstamp"></div>
+  </div>
+  <div><div class="chain" id="chain" tabindex="0" aria-label="원장 기록"></div><p class="note">기록 수 <b id="lcount"></b> · 가로로 넘겨 보세요</p></div>
+ </div>
+</section>
+<hr>
+
+<section class="band" id="cohort">
+ <div class="wrap grid">
+  <div>
+   <h2>입과에서 종료까지 얼마나 늘었나</h2>
+   <p>가상의 한 기수(등록 24명)를 원장에서 바로 계산한 결과입니다. 사람이 숫자를 옮겨 적는 단계가 없고, 모든 비율에 분자와 분모가 붙습니다.</p>
+   <div class="scroll"><table><thead><tr><th>지표</th><th>정의</th><th class="n">값</th></tr></thead><tbody id="kpi"></tbody></table></div>
+   <p class="note">가상 기수 데이터 예시입니다.</p>
+  </div>
+  <div class="panel">
+   <h3>차원별 평균 <span class="note">빈 원 입과 · 채운 원 종료</span></h3>
+   <div id="dumb"></div>
+   <div class="scale"><div></div><div><span>1 시작</span><span>2</span><span>3 실전 가능</span><span>4</span><span>5</span></div><div></div></div>
+   <p class="note" style="margin-top:12px" id="bottleneck"></p>
+  </div>
+ </div>
+</section>
+<hr>
+
+<section class="band" id="attest">
+ <div class="wrap grid">
+  <div>
+   <h2>퇴소 후 취업 확인을 서명된 링크로</h2>
+   <p>링크에는 이름도 전화번호도 없습니다. 가명 번호, 목적, 만료일만 담고 비밀키로 서명합니다. 한 글자만 바뀌거나 기한이 지나면 거부됩니다.</p>
+   <div class="tl"><div><b>0일</b>퇴소</div><div><b>30일</b>참여자 응답</div><div><b>60일</b>고용주 60초 확인</div><div><b>90일</b>재직 유지</div></div>
+   <label for="pid">참여자 가명 번호</label><input type="text" id="pid" value="P-0137">
+   <label for="pur">목적</label><select id="pur"><option value="checkin-30">퇴소 30일 체크인</option><option value="checkin-60">퇴소 60일 체크인</option><option value="checkin-90">퇴소 90일 체크인</option><option value="employer-confirm">고용주 확인</option></select>
+   <div class="row"><button id="issue">링크 발급</button></div>
+  </div>
+  <div class="panel tinted">
+   <h3>발급된 링크</h3>
+   <div class="tok" id="tok">발급 버튼을 누르세요.</div>
+   <div class="row"><button class="ghost" id="v1">지금 열기</button><button class="ghost" id="v2">한 글자 바꿔서 열기</button><button class="ghost" id="v3">15일 뒤에 열기</button></div>
+   <div class="stamp" id="astamp" hidden></div>
+  </div>
+ </div>
+</section>
+<hr>
+
+<section class="band" id="money">
+ <div class="wrap">
+  <h2 id="mtitle">50개월 손익</h2>
+  <p class="lede" id="msub"></p>
+  <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)">
+   <div>
+    <label for="sc">기관·개인 고객 수 배율 <b id="scv"></b></label>
+    <input type="range" id="sc" min="0.4" max="1.6" step="0.1" value="1">
+    <div class="row"><button class="ghost" data-s="0.6">비관 0.6</button><button class="ghost" data-s="1">기본 1.0</button><button class="ghost" data-s="1.3">낙관 1.3</button></div>
+    <div class="kpis" style="margin-top:18px" id="mk"></div>
+   </div>
+   <div>
+    <div class="legend"><span><i style="background:var(--teal)"></i>월매출</span><span><i style="background:var(--ink);height:2px"></i>월비용</span><span><i style="background:var(--bad);height:2px"></i>누적 영업손익(오른쪽 축)</span></div>
+    <div class="fig"><svg id="chart" role="img" aria-label="월별 매출과 비용"></svg></div>
+   </div>
+  </div>
+  <div class="scroll" style="margin-top:18px"><table><thead><tr><th class="n">개월</th><th class="n">월매출</th><th class="n">반복매출</th><th class="n">월비용</th><th class="n">월손익</th><th class="n">누적손익</th><th class="n">유료기관</th></tr></thead><tbody id="mt"></tbody></table></div>
+  <p class="note">단위 만원. 지원금·투자금 제외. 사업계획서의 finance_model.py와 같은 가정·같은 계산입니다.</p>
+ </div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const enc=new TextEncoder();
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+const canon=v=>Array.isArray(v)?"["+v.map(canon).join(",")+"]":(v&&typeof v==="object")?"{"+Object.keys(v).sort().map(k=>JSON.stringify(k)+":"+canon(v[k])).join(",")+"}":JSON.stringify(v);
+const sha=async s=>hex(await crypto.subtle.digest("SHA-256",enc.encode(s)));
+
+/* ---------- ① signals + draft scoring + quote verification ---------- */
+const FILLERS=["어","음","그","저기","약간","되게","이제","뭔가","그러니까"];
+const HEDGES=["것 같습니다","것 같아요","잘은 모르겠지만","아마","어떻게 보면","좀"];
+const STAR={상황:["당시","상황","때"],과제:["목표","과제","맡","역할"],행동:["했습니다","진행","만들","제안"],결과:["결과","늘었","줄었","달성","%","명","건"]};
+const NUM=/\d+(?:[.,]\d+)?\s*(?:%|명|건|개|시간|일|주|개월|만원|원|배|회)?/g;
+const DIMS=[["clarity","명료성"],["confidence","자신감"],["pacing","속도·호흡"],["engagement","몰입"],["persuasiveness","설득력"]];
+const count=(t,ps)=>ps.reduce((a,p)=>a+t.split(p).length-1,0);
+function extract(t,sec){
+ const syl=(t.match(/[가-힣]/g)||[]).length, spm=sec?Math.round(syl/(sec/60)):null;
+ const toks=t.match(/[가-힣]+/g)||[];
+ return {syl,spm,pace:spm==null?"unknown":spm<220?"slow":spm>320?"fast":"ok",
+  filler:toks.filter(w=>FILLERS.includes(w)).length,hedge:count(t,HEDGES),own:count(t,["저는","제가"]),
+  nums:(t.match(NUM)||[]).filter(x=>x.trim()).length,star:Object.fromEntries(Object.entries(STAR).map(([k,v])=>[k,v.some(m=>t.includes(m))]))};
+}
+const sents=t=>t.split(/(?<=[.?!])\s+/).map(s=>s.trim()).filter(Boolean);
+const pick=(ss,f,d)=>ss.find(f)||d;
+function draft(t,s){
+ const ss=sents(t), cov=Object.values(s.star).filter(Boolean).length, cl=(x)=>Math.max(1,Math.min(4,x));
+ const hasNum=x=>/\d/.test(x), hedgy=x=>HEDGES.some(h=>x.includes(h));
+ const p=s.spm==null?3:(s.spm<160||s.spm>380)?1:s.pace==="ok"?3:2;
+ return {dims:{
+  clarity:{score:cl(1+cov),q:ss[0]||""},
+  confidence:{score:cl(4-s.hedge+(s.own>=2?0:-1)),q:pick(ss,hedgy,pick(ss,x=>x.includes("제가")||x.includes("저는"),ss[0]||""))},
+  pacing:{score:p,q:ss[0]||"",low:s.spm==null},
+  engagement:{score:3,q:ss[ss.length-1]||"",low:true},
+  persuasiveness:{score:s.nums===0?2:s.nums===1?3:4,q:pick(ss,hasNum,ss[0]||"")}},
+  good:pick(ss,x=>hasNum(x)||x.includes("제가"),ss[0]||""),fix:pick(ss,x=>hedgy(x)||FILLERS.some(f=>x.split(/\s+/).includes(f)),"")};
+}
+const norm=s=>s.replace(/\s+/g,"");
+function verify(t,fb){
+ const T=norm(t),probs=[];
+ for(const [k,n] of DIMS){const q=fb.dims[k].q;if(!q)probs.push(n+": 근거 문장 없음");else if(!T.includes(norm(q)))probs.push(n+": 발화에 없는 문장 인용");}
+ for(const [lab,q] of [["잘한 문장",fb.good],["고칠 문장",fb.fix]]) if(q&&!T.includes(norm(q)))probs.push(lab+": 발화에 없는 문장");
+ return probs;
+}
+let cur=null;
+function lab(){
+ const t=$("ans").value, sec=+$("dur").value; $("durv").textContent=sec+"초";
+ const s=extract(t,sec), fb=draft(t,s);
+ if($("fake").checked) fb.dims.persuasiveness={score:5,q:"그 결과 매출을 200% 올렸습니다."};
+ const probs=verify(t,fb); cur={t,s,fb,probs};
+ const paceTxt={ok:"편안한 구간",slow:"느림",fast:"빠름",unknown:"길이 없음"}[s.pace];
+ $("sig").innerHTML=[[s.spm??"–","분당 음절 · "+paceTxt],[s.filler,"군말 (점수 미반영)"],[s.hedge,"완곡·자기축소"],[s.own,"'저는·제가'"],[s.nums,"숫자 근거"]].map(([v,l])=>`<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("");
+ $("star").innerHTML=Object.entries(s.star).map(([k,v])=>`<span class="chip ${v?"on":""}">${esc(k)} ${v?"있음":"없음"}</span>`).join("");
+ $("scores").innerHTML=DIMS.map(([k,n])=>{const d=fb.dims[k];return `<tr><td>${esc(n)}</td><td><span class="dots" aria-label="${d.score}점">${[1,2,3,4,5].map(i=>`<i class="${i<=d.score?"f":""}"></i>`).join("")}</span> ${d.score}${d.low?" <span class=note>사람 확인</span>":""}</td><td><q>${esc(d.q)}</q></td></tr>`}).join("");
+ const avg=DIMS.reduce((a,[k])=>a+fb.dims[k].score,0)/5*20;
+ const st=$("stamp");
+ if(probs.length){st.className="stamp bad";st.innerHTML=`근거 검증 실패 · 점수를 저장하지 않고 사람 채점 대기열로 보냅니다<small>${probs.map(esc).join(" / ")}</small>`;}
+ else{st.className="stamp";st.innerHTML=`근거 검증 통과 · 모든 인용이 실제 발화에 있습니다<small>내부 준비도 지수 ${avg.toFixed(0)}/100 · 고칠 문장: ${esc(fb.fix||"없음")}</small>`;}
+}
+["ans","dur","fake","q"].forEach(id=>$(id).addEventListener("input",lab));
+
+/* ---------- ② ledger ---------- */
+const RV="ko-5d-v0.1"; let RH="";
+const L=[]; let tampered=null;
+async function append(kind,pid,payload,rater){
+ const r={id:crypto.randomUUID(),kind,participant_id:pid,cohort_id:"제주-2027-1기",at:new Date().toISOString(),rubric_version:RV,rubric_hash:RH,rater,payload,prev:L.length?L[L.length-1].hash:"0".repeat(64)};
+ r.hash=await sha(canon(r)); L.push(r); return r;
+}
+async function verifyChain(){
+ let prev="0".repeat(64); for(let i=0;i<L.length;i++){const {hash,...b}=L[i]; if(L[i].prev!==prev||await sha(canon(b))!==hash) return i; prev=hash;} return -1;
+}
+async function drawChain(newest){
+ const bad=await verifyChain();
+ $("chain").innerHTML=L.map((r,i)=>{const sc=r.payload.scores?DIMS.map(([k])=>r.payload.scores[k]).join("·"):"";
+  return `<div class="blk ${bad>=0&&i>=bad?"broken":""} ${i===newest?"new":""}"><div class="k">#${i+1} ${r.kind==="session"?(r.rater==="ai"?"세션 · AI 채점":"세션 · 사람 대기열"):"사후확인 · 고용주 확인"}</div>${esc(r.participant_id)} ${esc(sc)}<code>지문 ${esc(r.hash.slice(0,16))}…</code><code class="lnk">앞 기록 ${esc(r.prev.slice(0,16))}…</code></div>`}).join("");
+ $("lcount").textContent=L.length;
+ const s=$("lstamp");
+ if(bad<0){s.className="stamp";s.innerHTML=`원장 검증 통과 · 기록 ${L.length}건 모두 앞 기록과 이어져 있습니다`;}
+ else{s.className="stamp bad";s.innerHTML=`원장 검증 실패 · ${bad+1}번 기록부터 지문이 맞지 않습니다<small>감사자는 어느 기록이 언제 바뀌었는지 바로 찾습니다.</small>`;}
+}
+$("rec").addEventListener("click",async()=>{
+ if(!cur)return; const ok=!cur.probs.length;
+ const sc=Object.fromEntries(DIMS.map(([k])=>[k,cur.fb.dims[k].score]));
+ await append("session","P-"+String(100+L.length).padStart(4,"0"),ok?{phase:"practice",scores:sc,quotes:Object.fromEntries(DIMS.map(([k])=>[k,cur.fb.dims[k].q]))}:{phase:"practice",pending_human:true,reasons:cur.probs},ok?"ai":"human");
+ $("recmsg").textContent=ok?"기록했습니다. 아래 원장에 붙었습니다.":"근거가 없어 점수 없이 사람 대기열로 기록했습니다.";
+ await drawChain(L.length-1); $("chain").scrollTo({left:$("chain").scrollWidth,behavior:"smooth"});
+});
+$("tamper").addEventListener("click",async()=>{if(!L[0].payload.scores)return; if(!tampered)tampered=L[0].payload.scores.clarity; L[0].payload.scores.clarity=5; await drawChain(); $("chain").scrollTo({left:0});});
+$("restore").addEventListener("click",async()=>{if(tampered!=null){L[0].payload.scores.clarity=tampered;tampered=null;} await drawChain();});
+
+/* ---------- ③ cohort ---------- */
+let seed=20271;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const BASE={clarity:2.3,confidence:2.5,pacing:2.1,engagement:2.4,persuasiveness:1.9};
+const GAIN={clarity:1.2,confidence:1.5,pacing:.6,engagement:.9,persuasiveness:1.6};
+const clamp5=x=>Math.max(1,Math.min(5,Math.round(x)));
+const P=[...Array(24)].map((_,i)=>{const id="P-"+String(201+i).padStart(4,"0"),active=i<21,paired=i<19;
+ const b=Object.fromEntries(DIMS.map(([k])=>[k,clamp5(BASE[k]+rnd()*1.4-.6)]));
+ const e=Object.fromEntries(DIMS.map(([k])=>[k,clamp5(b[k]+GAIN[k]*(rnd()*1.3))]));
+ return {id,active,paired,b,e,sessions:active?3+Math.floor(rnd()*12):0,employed:i<12,confirmed:i<10,d90:i<11?(i<9):null};});
+const ready=s=>DIMS.reduce((a,[k])=>a+s[k],0)/5*20;
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+function cohort(){
+ const act=P.filter(p=>p.active),pr=P.filter(p=>p.paired),sess=act.reduce((a,p)=>a+p.sessions,0);
+ const imp=pr.filter(p=>(ready(p.e)-ready(p.b))/ready(p.b)>=.1).length;
+ const emp=P.filter(p=>p.employed),conf=emp.filter(p=>p.confirmed),r90=P.filter(p=>p.d90!==null),ok90=r90.filter(p=>p.d90);
+ const pct=(n,d)=>`${n}/${d} · ${Math.round(n/d*100)}%`;
+ $("kpi").innerHTML=[["참여율","세션 1회 이상 ÷ 등록",pct(act.length,24)],["연습 강도","총 세션 ÷ 활동 참여자",(sess/act.length).toFixed(1)+"회"],["이수율","종료 평가 완료 ÷ 등록",pct(pr.length,24)],["향상자 비율","준비도 +10% 이상 ÷ 입과·종료 보유",pct(imp,pr.length)],["취업 확인율","고용주 확인 ÷ 취업 신고",pct(conf.length,emp.length)],["90일 유지율","재직 중 ÷ 90일 응답",pct(ok90.length,r90.length)]]
+  .map(r=>`<tr><td>${r[0]}</td><td class="note">${r[1]}</td><td class="n">${r[2]}</td></tr>`).join("");
+ const rows=DIMS.map(([k,n])=>({n,b:mean(pr.map(p=>p.b[k])),e:mean(pr.map(p=>p.e[k]))}));
+ const x=v=>(v-1)/4*100;
+ $("dumb").innerHTML=rows.map(r=>`<div class="dumb"><div>${r.n}</div><div class="track"><div class="seg" style="left:${x(r.b)}%;width:${x(r.e)-x(r.b)}%"></div><div class="dot b" style="left:${x(r.b)}%"></div><div class="dot e" style="left:${x(r.e)}%"></div></div><div class="n" style="text-align:right;white-space:nowrap">+${(r.e-r.b).toFixed(1)}</div></div>`).join("");
+ const lo=rows.reduce((a,r)=>r.e<a.e?r:a);
+ $("bottleneck").textContent=`이 기수의 병목은 ${lo.n}(종료 평균 ${lo.e.toFixed(1)})입니다. 다음 기수 커리큘럼에 해당 훈련 시간을 늘리라는 신호로 씁니다.`;
+}
+
+/* ---------- ④ attestation ---------- */
+let KEY=null,TOKEN="",ISSUED=0;
+const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const unb64=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-s.length%4)%4)),c=>c.charCodeAt(0));
+async function issue(){
+ KEY=KEY||await crypto.subtle.generateKey({name:"HMAC",hash:"SHA-256"},false,["sign","verify"]);
+ ISSUED=Date.now()/1000; const raw=enc.encode(JSON.stringify({p:$("pid").value.trim()||"P-0000",u:$("pur").value,exp:Math.floor(ISSUED+14*86400)}));
+ TOKEN=b64(raw)+"."+b64(await crypto.subtle.sign("HMAC",KEY,raw));
+ $("tok").textContent="https://readylog.example/c/"+TOKEN; $("astamp").hidden=true;
+}
+async function check(tok,now){
+ const st=$("astamp"); st.hidden=false;
+ try{const [a,b]=tok.split("."); const raw=unb64(a);
+  if(!await crypto.subtle.verify("HMAC",KEY,unb64(b),raw)) throw new Error("서명 불일치 · 링크가 변조되었습니다");
+  const body=JSON.parse(new TextDecoder().decode(raw)); if(body.exp<now) throw new Error("만료 · 14일이 지나 새 링크를 보냅니다");
+  st.className="stamp"; st.innerHTML=`유효한 링크 · ${esc(body.p)} / ${esc(body.u)}<small>응답 시각이 원장에 기록됩니다. 만료 ${new Date(body.exp*1000).toLocaleDateString("ko-KR")}</small>`;}
+ catch(e){st.className="stamp bad"; st.textContent=e.message.includes("·")?e.message:"형식 오류 · 링크를 읽을 수 없습니다";}
+}
+$("issue").addEventListener("click",issue);
+$("v1").addEventListener("click",async()=>{if(!TOKEN)await issue();check(TOKEN,Date.now()/1000)});
+$("v2").addEventListener("click",async()=>{if(!TOKEN)await issue();const i=Math.floor(TOKEN.indexOf(".")/2);const c=TOKEN[i]==="A"?"B":"A";check(TOKEN.slice(0,i)+c+TOKEN.slice(i+1),Date.now()/1000)});
+$("v3").addEventListener("click",async()=>{if(!TOKEN)await issue();check(TOKEN,ISSUED+15*86400)});
+
+/* ---------- ⑤ finance model (port of finance_model.py) ---------- */
+const MS=[1,3,6,9,12,15,20,30,40,50];
+const interp=(p,m)=>{const k=Object.keys(p).map(Number).sort((a,b)=>a-b);if(m<=k[0])return m>=k[0]?p[k[0]]:0;for(let i=0;i<k.length-1;i++){const a=k[i],b=k[i+1];if(a<=m&&m<=b)return p[a]+(p[b]-p[a])*(m-a)/(b-a);}return p[k[k.length-1]];};
+const PR={program:50,cohort:300,sub:50,regional:5000/12,b2c:.99,cert:30,report:200};
+const DR={ps:{1:2,3:4,6:6,12:8,20:10,30:12,50:12},cp:{6:0,7:.5,9:1,12:1.5,15:2,20:2,50:2},os:{9:0,10:1,12:3,15:6,20:12,30:30,40:55,50:80},rg:{29:0,30:1,40:3,50:5},b2c:{14:0,15:50,20:200,30:800,40:1500,50:2500},rs:{8:0,9:.5,13:1,21:2,50:2}};
+const HC=[[1,250],[7,450],[13,150],[13,350],[16,380],[21,400],[25,500],[31,600],[36,400],[41,350],[46,350]];
+const OUT={1:300,6:300,7:0},INF={1:20,12:80,30:300,50:600},MK={1:30,12:150,30:500,50:900},OH={1:80,12:150,30:400,50:700};
+function run(s){let cr=0,co=0;const R=[];for(let m=1;m<=50;m++){
+ const d=Object.fromEntries(Object.entries(DR).map(([k,v])=>[k,interp(v,m)*(k==="ps"?1:s)]));
+ const cert=(m>=13&&(m-13)%3===0)?(m<25?15:25)*s*PR.cert:0;
+ const rev=d.ps*PR.program+d.cp*PR.cohort+d.os*PR.sub+d.rg*PR.regional+d.b2c*PR.b2c+cert+d.rs*PR.report;
+ const rec=d.os*PR.sub+d.rg*PR.regional+d.b2c*PR.b2c;
+ const lr=d.os*100+d.cp*30+d.rg*800+d.b2c;
+ const cost=HC.filter(h=>m>=h[0]).reduce((a,h)=>a+h[1],0)+(m<=6?interp(OUT,m):0)+interp(INF,m)+interp(MK,m)+interp(OH,m)+lr*.05+(m>=13?d.ps/2*35:0);
+ cr+=rev;co+=rev-cost;R.push({m,rev,rec,cost,op:rev-cost,cr,co,orgs:d.os+d.rg});}return R;}
+const bep=R=>{for(let i=0;i<R.length-2;i++)if(R[i].op>=0&&R[i+1].op>=0&&R[i+2].op>=0)return R[i].m;return null;};
+const f=v=>Math.round(v).toLocaleString("ko-KR");
+const won=v=>Math.abs(v)>=10000?(v/10000).toFixed(1)+"억":f(v)+"만";
+let R=[];
+function money(){
+ const s=+$("sc").value; $("scv").textContent=s.toFixed(1)+"배"; R=run(s);
+ const b=bep(R),tr=R.reduce((a,r)=>r.co<a.co?r:a),y4=R.filter(r=>r.m>36&&r.m<=48).reduce((a,r)=>a+r.rev,0),last=R[49];
+ $("mtitle").textContent=b?`월 손익분기 ${b}개월 차, 50개월 반복매출 연 ${won(last.rec*12)}원`:`50개월 안에 손익분기에 닿지 않습니다 · 채용 동결이 필요한 시나리오`;
+ $("msub").textContent=`최대 누적 적자 ${won(tr.co)}원(${tr.m}개월 차)을 넘기면 반복매출이 비용을 앞섭니다. 배율을 움직여 보세요.`;
+ $("mk").innerHTML=[[b?b+"개월":"없음","월 손익분기"],[won(tr.co),"최대 누적 적자"],[won(y4),"4차년도 매출"],[f(last.orgs),"50개월 유료 기관"]].map(([v,l])=>`<div class="kpi"><div class="big">${esc(v)}</div><span>${esc(l)}</span></div>`).join("");
+ $("mt").innerHTML=R.filter(r=>MS.includes(r.m)).map(r=>`<tr><td class="n">${r.m}</td><td class="n">${f(r.rev)}</td><td class="n">${f(r.rec)}</td><td class="n">${f(r.cost)}</td><td class="n" style="color:${r.op<0?"var(--bad)":"inherit"}">${f(r.op)}</td><td class="n" style="color:${r.co<0?"var(--bad)":"inherit"}">${f(r.co)}</td><td class="n">${f(r.orgs)}</td></tr>`).join("");
+ draw();
+}
+const svg=$("chart");
+function draw(){
+ if(!R.length)return; const W=svg.clientWidth,H=svg.clientHeight; if(!W||!H)return;
+ const ml=48,mr=W<520?44:64,mt=14,mb=30,iw=W-ml-mr,ih=H-mt-mb;
+ const top=Math.max(...R.map(r=>Math.max(r.rev,r.cost)))*1.08;
+ const cmin=Math.min(0,...R.map(r=>r.co)),cmax=Math.max(1,...R.map(r=>r.co));
+ const X=m=>ml+(m-.5)/50*iw,Y=v=>mt+ih-v/top*ih,Y2=v=>mt+ih-(v-cmin)/(cmax-cmin)*ih,bw=Math.max(2,iw/50-2);
+ const step=top>8000?2000:top>4000?1000:500,ticks=[];for(let v=0;v<top;v+=step)ticks.push(v);
+ const xt=(W<520?[1,12,24,36,50]:[1,6,12,18,24,30,36,42,50]);
+ let h=ticks.map(v=>`<line x1="${ml}" x2="${ml+iw}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${ml-6}" y="${Y(v)+4}" text-anchor="end">${f(v)}</text>`).join("");
+ h+=R.map(r=>`<rect x="${X(r.m)-bw/2}" y="${Y(r.rev)}" width="${bw}" height="${mt+ih-Y(r.rev)}" fill="var(--teal)" opacity="${r.op>=0?1:.55}"/>`).join("");
+ h+=`<polyline fill="none" stroke="var(--ink)" stroke-width="2" points="${R.map(r=>X(r.m)+","+Y(r.cost)).join(" ")}"/>`;
+ h+=`<line x1="${ml}" x2="${ml+iw}" y1="${Y2(0)}" y2="${Y2(0)}" stroke="var(--bad)" stroke-dasharray="3 4" opacity=".6"/>`;
+ h+=`<polyline fill="none" stroke="var(--bad)" stroke-width="2" points="${R.map(r=>X(r.m)+","+Y2(r.co)).join(" ")}"/>`;
+ h+=[cmin,0,cmax].filter((v,i,a)=>a.indexOf(v)===i).map(v=>`<text x="${ml+iw+6}" y="${Y2(v)+4}">${won(v)}</text>`).join("");
+ h+=xt.map(m=>`<text x="${X(m)}" y="${H-8}" text-anchor="middle">${m}${m===50?"개월":""}</text>`).join("");
+ const b=bep(R); if(b) h+=`<line x1="${X(b)}" x2="${X(b)}" y1="${mt}" y2="${mt+ih}" stroke="var(--ink)" stroke-dasharray="2 3"/><text x="${X(b)+6}" y="${mt+14}">손익분기 ${b}개월</text>`;
+ svg.innerHTML=h;
+}
+const ro=new ResizeObserver(draw); ro.observe(svg);
+$("sc").addEventListener("input",money);
+document.querySelectorAll("[data-s]").forEach(b=>b.addEventListener("click",()=>{$("sc").value=b.dataset.s;money();}));
+
+/* ---------- boot ---------- */
+(async()=>{
+ lab(); cohort(); money();
+ RH=await sha("ko-5d-v0.1");
+ const seedRows=[[2,2,2,2,2],[3,3,2,3,3],[4,4,3,3,4]];
+ for(const [i,sc] of seedRows.entries()) await append("session","P-0101",{phase:["baseline","practice","exit"][i],scores:Object.fromEntries(DIMS.map(([k],j)=>[k,sc[j]]))},"ai");
+ await append("attestation","P-0101",{purpose:"checkin-30",employed:true,employer_confirmed:true},"human");
+ await drawChain(); await issue();
+})();
+}
+</script>
+</body>
+</html>
