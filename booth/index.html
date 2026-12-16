@@ -47,6 +47,7 @@ textarea{min-height:120px}
 .wait h2{font-size:24px;margin:14px 0 6px}
 .tr{display:block;font-size:22px;font-weight:700}
 .ko{display:block;color:var(--sub);font-size:15px;margin-top:2px}
+.msg .tr{font-size:18px;font-weight:500;line-height:1.5}
 .steps{list-style:none;padding:0;margin:18px 0 0;text-align:left}
 .steps li{padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:6px 0;background:#fff}
 .steps li.on{background:var(--co);border-color:var(--co);color:#fff}
@@ -261,7 +262,7 @@ function render(s){
  $('#wNo').textContent=NO||(s&&s.no)||'';
  let h='';
  if(!ph.stage||ph.stage==='wait')h=`<h2>접수되었습니다</h2><p>잠시 기다려 주세요. 차례가 되면 부르겠습니다.<br><span class="hint">Submitted. Please wait. We will call you.</span></p>`;
- else{h=`<h2>${two(ph.title)}</h2>`+(ph.msg?`<p>${two(ph.msg)}</p>`:'');
+ else{h=`<h2>${two(ph.title)}</h2>`+(ph.msg?`<p class="msg">${two(ph.msg)}</p>`:'');
   if(Array.isArray(ph.steps)&&ph.steps.length)h+=`<ol class="steps">${ph.steps.map((x,i)=>`<li class="${i===ph.now?'on':i<ph.now?'done':''}">${i+1}. ${two(x)}</li>`).join('')}</ol>`}
  $('#wBody').innerHTML=h;
 }
