@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>취업 컨설팅 접수 · Job consulting check-in</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#F4EEE4;--ink:#1F1E1C;--co:#0047AB;--sub:#6B665E;--line:#DDD5C8;--card:#FFFDF9;--err:#B3261E}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Pretendard,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:640px;margin:0 auto;padding:20px 16px 60px}
+header{text-align:center;margin:8px 0 18px}
+header h1{font-size:24px;margin:0}
+header p{margin:4px 0 0;color:var(--sub);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:0 0 14px}
+.card h2{font-size:18px;margin:0 0 10px}
+.en{display:block;font-size:13px;color:var(--sub);font-weight:400}
+label{display:block;font-weight:600;margin:12px 0 6px}
+input[type=text],select,textarea{width:100%;font:inherit;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:120px}
+.radio{display:flex;gap:10px;flex-wrap:wrap}
+.radio label{font-weight:500;margin:0;display:flex;align-items:center;gap:6px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:200px;border:2px dashed var(--co);border-radius:16px;background:#fff;cursor:pointer;text-align:center;padding:16px}
+.plus{font-size:96px;line-height:1;color:var(--co);font-weight:300}
+.dropT{font-weight:700;font-size:18px}
+.hint{color:var(--sub);font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;font:inherit;font-weight:700;padding:14px 18px;border-radius:12px;border:0;background:var(--co);color:#fff;cursor:pointer;min-height:52px}
+.btn.ghost{background:#fff;color:var(--co);border:1px solid var(--co)}
+.btn.wide{width:100%;font-size:19px}
+.btn:disabled{opacity:.5}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.thumbs figure{margin:0;position:relative}
+.thumbs img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.thumbs button{position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:18px}
+.status{min-height:1.4em;margin:8px 0 0;font-size:15px}
+.err{color:var(--err)}
+.consent{font-size:14px;line-height:1.6;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 10px}
+.consent ul{margin:6px 0;padding-left:1.2em}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:600}
+.check input{width:24px;height:24px;margin-top:2px;flex:none}
+.wait{text-align:center;padding:30px 8px}
+.wait .no{font-size:64px;font-weight:800;color:var(--co);line-height:1.1}
+.wait h2{font-size:24px;margin:14px 0 6px}
+.tr{display:block;font-size:22px;font-weight:700}
+.ko{display:block;color:var(--sub);font-size:15px;margin-top:2px}
+.steps{list-style:none;padding:0;margin:18px 0 0;text-align:left}
+.steps li{padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:6px 0;background:#fff}
+.steps li.on{background:var(--co);border-color:var(--co);color:#fff}
+.steps li.on .ko{color:#dfe8ff}
+.steps li.done{opacity:.55}
+.small{background:none;border:0;color:var(--sub);text-decoration:underline;font:inherit;font-size:14px;margin-top:30px;cursor:pointer}
+footer{text-align:center;color:var(--sub);font-size:12.5px;line-height:1.6;margin-top:24px}
+</style>
+</head>
+<body>
+<main>
+<header><h1>취업 컨설팅 접수</h1><p>Job consulting check-in · 네다바웨이 · 제주대학교 외국인 채용 박람회</p></header>
+
+<section id="form">
+ <div class="card">
+  <h2>나에 대해<span class="en">About you</span></h2>
+  <label for="no">번호<span class="en">Number (on your ticket, if you have one)</span></label><input type="text" id="no" inputmode="numeric" autocomplete="off" placeholder="예: 7">
+  <label for="nm">이름 (필수)<span class="en">Name (required)</span></label><input type="text" id="nm" autocomplete="name">
+  <label for="lang">편한 언어<span class="en">Your language</span></label>
+  <select id="lang"><option value="">한국어만</option><option value="영어(English)">English (영어)</option><option value="중국어 간체(简体中文)">简体中文 (중국어 간체)</option><option value="중국어 번체(繁體中文)">繁體中文 (중국어 번체)</option><option value="일본어(日本語)">日本語 (일본어)</option><option value="베트남어(Tiếng Việt)">Tiếng Việt (베트남어)</option><option value="몽골어(Монгол хэл)">Монгол хэл (몽골어)</option><option value="우즈베크어(Oʻzbekcha)">Oʻzbekcha (우즈베크어)</option><option value="카자흐어(Қазақ тілі)">Қазақ тілі (카자흐어)</option><option value="키르기스어(Кыргызча)">Кыргызча (키르기스어)</option><option value="러시아어(Русский)">Русский (러시아어)</option><option value="인도네시아어(Bahasa Indonesia)">Bahasa Indonesia (인도네시아어)</option><option value="말레이어(Bahasa Melayu)">Bahasa Melayu (말레이어)</option><option value="태국어(ภาษาไทย)">ภาษาไทย (태국어)</option><option value="미얀마어(မြန်မာဘာသာ)">မြန်မာဘာသာ (미얀마어)</option><option value="크메르어(ភាសាខ្មែរ)">ភាសាខ្មែរ (캄보디아 크메르어)</option><option value="라오어(ພາສາລາວ)">ພາສາລາວ (라오어)</option><option value="필리핀어(Filipino)">Filipino (필리핀어)</option><option value="네팔어(नेपाली)">नेपाली (네팔어)</option><option value="힌디어(हिन्दी)">हिन्दी (힌디어)</option><option value="벵골어(বাংলা)">বাংলা (벵골어)</option><option value="우르두어(اردو)">اردو (우르두어)</option><option value="싱할라어(සිංහල)">සිංහල (스리랑카 싱할라어)</option><option value="아랍어(العربية)">العربية (아랍어)</option><option value="페르시아어(فارسی)">فارسی (페르시아어)</option><option value="튀르키예어(Türkçe)">Türkçe (튀르키예어)</option><option value="프랑스어(Français)">Français (프랑스어)</option><option value="스페인어(Español)">Español (스페인어)</option><option value="독일어(Deutsch)">Deutsch (독일어)</option><option value="포르투갈어(Português)">Português (포르투갈어)</option><option value="other">기타 (직접 입력)</option></select>
+  <input type="text" id="langOther" placeholder="언어 이름 / Language" hidden style="margin-top:8px">
+  <label>지원하고 싶은 곳이 정해졌나요?<span class="en">Do you have a target job or company?</span></label>
+  <div class="radio"><label><input type="radio" name="goal" value="yes" checked> 네 · Yes</label><label><input type="radio" name="goal" value="no"> 아직 · Not yet</label></div>
+  <div id="goalYes">
+   <label for="field">지원 분야<span class="en">Job field</span></label><input type="text" id="field" placeholder="예: 호텔 프런트 / Hotel front desk">
+   <label for="org">기업이나 기관<span class="en">Company or organization</span></label><input type="text" id="org" placeholder="예: OO호텔 / OO Hotel">
+  </div>
+  <div id="goalNo" hidden>
+   <label for="hope">희망 분야<span class="en">Field you are interested in</span></label><input type="text" id="hope" placeholder="예: 관광, 무역, IT / Tourism, trade, IT">
+   <label for="major">전공<span class="en">Major</span></label><input type="text" id="major" placeholder="예: 경영학과 / Business">
+  </div>
+ </div>
+ <div class="card">
+  <h2>자소서·이력서 넣기<span class="en">Add your cover letter or résumé</span></h2>
+  <input type="file" id="files" accept="image/*,.heic,.heif,application/pdf,.pdf,text/plain,.txt,.docx,.hwpx,.hwp,.doc" multiple class="vh">
+  <input type="file" id="cam" accept="image/*" capture="environment" class="vh">
+  <label for="files" class="drop" id="drop"><span class="plus" aria-hidden="true">+</span><span class="dropT">눌러서 넣기 · Tap to add</span><span class="hint">사진 · PDF · 워드(docx) · 한글(hwpx)<br>Photo · PDF · Word</span></label>
+  <div class="row" style="justify-content:center;margin-top:10px"><label for="cam" class="btn ghost" style="margin:0">카메라로 찍기 · Camera</label><label for="files" class="btn ghost" style="margin:0">파일 고르기 · Choose</label></div>
+  <p class="hint" style="text-align:center">자료가 없으면 비워 두고 제출해도 됩니다.<br>No file? You can still submit.<br>전화번호·등록번호는 가리고 찍어 주세요. / Please cover your phone and ID numbers.</p>
+  <p class="status" id="stF" aria-live="polite"></p>
+  <div class="thumbs" id="thumbs"></div>
+  <details style="margin-top:10px" id="resD"><summary>글로 붙여 넣기 · Paste text</summary>
+   <textarea id="resTxt" placeholder="자기소개서 글을 붙여 넣으세요 / Paste your cover letter here"></textarea></details>
+ </div>
+ <div class="card">
+  <h2>개인정보 수집·이용 동의<span class="en">Consent to use your information</span></h2>
+  <div class="consent">
+   <ul>
+    <li>수집 항목: 번호, 이름, 지원 분야·목표 또는 희망 분야·전공, 편한 언어, 올린 자기소개서·이력서<br><span class="hint">What: number, name, job goal or field and major, language, and the files you add</span></li>
+    <li>이용 목적: 2026 제주대학교 외국인 채용 박람회 현장 취업 컨설팅<br><span class="hint">Why: job consulting at this fair only</span></li>
+    <li>처리: 네다바웨이 대표가 상담하며 확인하고, 글 분석에 Claude(Anthropic의 인공지능)를 씁니다.<br><span class="hint">How: the consultant reads it, and Claude (an AI by Anthropic) helps analyze your writing</span></li>
+    <li>보관: 박람회가 끝나면 모두 지웁니다. 다른 곳에 주지 않습니다.<br><span class="hint">Kept until the fair ends, then deleted. Not shared with anyone else.</span></li>
+    <li>동의하지 않아도 부스에서 직접 상담받을 수 있습니다.<br><span class="hint">If you do not agree, you can still talk with us at the booth.</span></li>
+   </ul>
+  </div>
+  <label class="check"><input type="checkbox" id="agree"> <span>위 내용에 동의합니다 (필수)<span class="en">I agree (required)</span></span></label>
+ </div>
+ <button class="btn wide" id="submit">제출하기 · Submit</button>
+ <p class="status" id="stI" aria-live="polite"></p>
+</section>
+
+<section id="waitBox" hidden>
+ <div class="card wait">
+  <div class="no" id="wNo"></div>
+  <div id="wBody"></div>
+  <p class="status" id="wSt" aria-live="polite"></p>
+  <div id="wRetry" hidden><button class="btn" id="retryBtn">사진 다시 보내기 · Send photos again</button></div>
+ </div>
+ <p style="text-align:center"><button class="small" id="newBtn">처음부터 다시 접수 · Start a new check-in</button></p>
+</section>
+
+<footer>네다바웨이 취업 컨설팅 · 컨설턴트 김창환<br>교육 비영리단체 네다바웨이 대표 · 국제인증코치(ICF ACC, 2014~2020)</footer>
+</main>
+<script>
+const SB_URL='https://quxhgkyuefmrdxzohlcx.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF1eGhna3l1ZWZtcmR4em9obGN4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MDY0NjEsImV4cCI6MjExMjk4MjQ2MX0.54Z3pQ2EpqFy8JMtvbI3tSFGnsa9OUPhz_xKm06lwb0';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function rpc(fn,body){
+ const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const t=await r.text();if(!r.ok){const e=new Error(t||String(r.status));e.status=r.status;throw e}
+ return t?JSON.parse(t):null}
+async function decodeImg(blob){
+ try{return await createImageBitmap(blob)}catch{}
+ return await new Promise((ok,no)=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{ok(im)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('img'))};im.src=u});
+}
+const isHeic=f=>/hei[cf]$/i.test(f.type||'')||/\.hei[cf]$/i.test(f.name||'');
+async function shrink(file){
+ let bmp;
+ try{bmp=await decodeImg(file)}
+ catch(e){
+  if(!isHeic(file))throw e;
+  if(!window.heic2any)await Promise.race([loadScript('https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js'),new Promise((_,no)=>setTimeout(()=>no(new Error('시간 초과')),20000))]);
+  let out=await window.heic2any({blob:file,toType:'image/jpeg',quality:.9});if(Array.isArray(out))out=out[0];
+  bmp=await decodeImg(out);
+ }
+ const w=bmp.width||bmp.naturalWidth,h=bmp.height||bmp.naturalHeight;if(!w||!h)throw new Error('size');
+ const k=Math.min(1,1400/Math.max(w,h));
+ const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+ const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);
+ const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));if(!b)throw new Error('blob');return b;
+}
+/* zip 안의 글 꺼내기: docx, hwpx */
+async function zipFiles(buf,want){
+ const d=new DataView(buf),u8=new Uint8Array(buf),out={};
+ let e=-1;for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65557);i--){if(d.getUint32(i,true)===0x06054b50){e=i;break}}
+ if(e<0)throw new Error('zip');
+ const n=d.getUint16(e+10,true);let p=d.getUint32(e+16,true);const dec=new TextDecoder();
+ for(let k=0;k<n;k++){
+  if(d.getUint32(p,true)!==0x02014b50)break;
+  const meth=d.getUint16(p+10,true),cs=d.getUint32(p+20,true),nl=d.getUint16(p+28,true),xl=d.getUint16(p+30,true),cl=d.getUint16(p+32,true),lo=d.getUint32(p+42,true);
+  const name=dec.decode(u8.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
+  if(!want(name))continue;
+  const ds=lo+30+d.getUint16(lo+26,true)+d.getUint16(lo+28,true);const raw=u8.slice(ds,ds+cs);
+  let data;if(meth===0)data=raw;else if(meth===8){const st=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));data=new Uint8Array(await new Response(st).arrayBuffer())}else continue;
+  out[name]=dec.decode(data);
+ }
+ return out;
+}
+const unxml=t=>t.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&#(\d+);/g,(m,n)=>String.fromCharCode(+n)).replace(/&#x([0-9a-f]+);/gi,(m,n)=>String.fromCharCode(parseInt(n,16))).replace(/&amp;/g,'&');
+function paraText(xml,ns){
+ const paras=xml.split(new RegExp(`</${ns}:p>`));
+ return paras.map(p=>{let t='';const re=new RegExp(`<${ns}:t(?:\\s[^>]*)?>([\\s\\S]*?)</${ns}:t>|<${ns}:tab\\b[^>]*/>|<${ns}:(?:br|lineBreak)\\b[^>]*/>`,'g');let m;
+  while((m=re.exec(p))){if(m[1]!==undefined)t+=unxml(m[1].replace(/<[^>]+\/?>/g,x=>/lineBreak|:br\b/.test(x)?'\n':/tab/.test(x)?' ':''));else t+=/tab/.test(m[0])?' ':'\n'}
+  return t}).map(x=>x.replace(/[ \t]+$/,'')).join('\n').replace(/\n{3,}/g,'\n\n').trim();
+}
+async function docText(f){
+ const buf=await f.arrayBuffer();
+ if(/\.docx$/i.test(f.name||'')){const z=await zipFiles(buf,n=>n==='word/document.xml');if(!z['word/document.xml'])throw new Error('docx');return paraText(z['word/document.xml'],'w')}
+ const z=await zipFiles(buf,n=>/^Contents\/section\d+\.xml$/i.test(n));const ks=Object.keys(z).sort((a,b)=>(+a.match(/\d+/)[0])-(+b.match(/\d+/)[0]));if(!ks.length)throw new Error('hwpx');
+ return ks.map(k=>paraText(z[k],'hp')).join('\n\n').trim();
+}
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('도구를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.'));document.head.appendChild(s)})}
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+async function pdfPages(f){
+ if(!window.pdfjsLib){await Promise.race([loadScript(PDFJS+'pdf.min.js'),new Promise((_,no)=>setTimeout(()=>no(new Error('시간 초과')),20000))]);window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js'}
+ const doc=await window.pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;const out=[];
+ let txt='';try{for(let i=1;i<=Math.min(doc.numPages,8);i++){const pg=await doc.getPage(i);const tc=await pg.getTextContent();let line='';for(const it of tc.items){line+=it.str+(it.hasEOL?'\n':'')}txt+=line.trim()+'\n\n'}}catch{txt=''}
+ if(txt.replace(/\s/g,'').length>=150)return {text:txt.trim()};
+ for(let i=1;i<=Math.min(doc.numPages,8);i++){const pg=await doc.getPage(i);const v0=pg.getViewport({scale:1});const v=pg.getViewport({scale:Math.min(2.5,1400/Math.max(v0.width,v0.height))});
+  const c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+  await pg.render({canvasContext:x,viewport:v}).promise;out.push(await new Promise(r=>c.toBlob(r,'image/jpeg',.82)))}
+ return {imgs:out};
+}
+
+const FMSG={hwp:'한글(.hwp) 파일은 바로 읽지 못합니다. 한글에서 PDF로 저장하거나 화면을 캡처해 넣어 주세요. / Save the .hwp file as PDF, or add a screenshot.',doc:'옛 워드(.doc) 파일은 바로 읽지 못합니다. PDF나 docx로 저장해 넣어 주세요. / Save as PDF or .docx.',heic:'아이폰 사진(HEIC)을 열지 못했습니다. 사진을 화면 캡처해서 넣어 주세요. / Could not open the iPhone photo. Please add a screenshot.',pdf:'PDF를 열지 못했습니다. 화면을 캡처해 넣거나 글로 붙여 넣어 주세요. / Could not open the PDF.',empty:'빈 파일입니다. / The file is empty.',other:'이 형식은 읽지 못합니다. 사진, PDF, 워드(docx), 한글(hwpx)로 넣어 주세요. / Please use a photo, PDF, or Word file.',img:'사진을 열지 못했습니다. 다른 사진이나 화면 캡처로 넣어 주세요. / Could not open the photo.'};
+
+let iImgs=[];
+function addTxt(t){t=String(t||'').trim();if(!t)return false;$('#resTxt').value=($('#resTxt').value.trim()?$('#resTxt').value.trim()+'\n\n':'')+t;$('#resD').open=true;return true}
+async function addFiles(list){
+ const st=$('#stF');const bad=[];let n=0;st.textContent='넣는 중입니다… / Adding…';
+ for(const f of list){
+  const nm=f.name||'파일',ext=((nm.match(/\.([a-z0-9]+)$/i)||[])[1]||'').toLowerCase(),ty=f.type||'';
+  try{
+   if(!f.size){bad.push([nm,'empty']);continue}
+   if(ext==='hwp'){bad.push([nm,'hwp']);continue}
+   if(ext==='doc'){bad.push([nm,'doc']);continue}
+   if(/^text\//.test(ty)||ext==='txt'||ext==='md'){const t=await f.text();if(addTxt(t))n++;else bad.push([nm,'empty']);continue}
+   if(ext==='docx'||ext==='hwpx'){if(addTxt(await docText(f)))n++;else bad.push([nm,'empty']);continue}
+   if(ty==='application/pdf'||ext==='pdf'){let r;try{r=await pdfPages(f)}catch(e){bad.push([nm,'pdf']);continue}
+    if(r.text){if(addTxt(r.text))n++}else for(const b of r.imgs){if(iImgs.length>=12)break;iImgs.push({b,u:URL.createObjectURL(b),name:nm});n++}continue}
+   if(/^image\//.test(ty)||isHeic(f)||/^(jpe?g|png|gif|webp|bmp)$/.test(ext)){if(iImgs.length>=12){bad.push([nm,'many']);continue}let b;try{b=await shrink(f)}catch(e){bad.push([nm,isHeic(f)?'heic':'img']);continue}iImgs.push({b,u:URL.createObjectURL(b),name:nm});n++;continue}
+   bad.push([nm,'other']);
+  }catch(e){bad.push([nm,ext==='docx'||ext==='hwpx'?'other':'img'])}
+ }
+ thumbs();
+ FMSG.many='사진은 12장까지 넣을 수 있습니다. / Up to 12 photos.';
+ st.innerHTML=(n?esc(`${n}개를 넣었습니다. / Added ${n}.`):'')+bad.map(([a,k])=>`<br><span class="err">${esc(a)}: ${esc(FMSG[k]||FMSG.other)}</span>`).join('');
+}
+function thumbs(){$('#thumbs').innerHTML=iImgs.map((m,i)=>`<figure><img src="${m.u}" alt="넣은 사진 ${i+1}"><button type="button" data-rm="${i}" aria-label="사진 ${i+1} 빼기">×</button></figure>`).join('')}
+$('#thumbs').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const m=iImgs.splice(+b.dataset.rm,1)[0];try{URL.revokeObjectURL(m.u)}catch(_){}thumbs()});
+['#files','#cam'].forEach(k=>$(k).addEventListener('change',async e=>{const l=[...e.target.files];e.target.value='';await addFiles(l)}));
+const dz=$('#drop');
+['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault()}));
+dz.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer&&e.dataTransfer.files.length)addFiles([...e.dataTransfer.files])});
+const goalYes=()=>document.querySelector('input[name=goal]:checked').value==='yes';
+document.querySelectorAll('input[name=goal]').forEach(r=>r.addEventListener('change',()=>{$('#goalYes').hidden=!goalYes();$('#goalNo').hidden=goalYes()}));
+$('#lang').addEventListener('change',()=>{$('#langOther').hidden=$('#lang').value!=='other'});
+const b64=blob=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=no;r.readAsDataURL(blob)});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let TOK=localStorage.getItem('booth_tok')||'',NO=localStorage.getItem('booth_no')||'',pending=[];
+async function sendFiles(){
+ const st=$('#wSt');let done=0;const total=pending.length;
+ for(const m of pending.slice()){
+  let ok=false;
+  for(let t=0;t<3&&!ok;t++){try{await rpc('booth_add_file',{p_token:TOK,p_seq:m.seq,p_name:m.name||'',p_mime:'image/jpeg',p_b64:await b64(m.b)});ok=true}catch(e){await sleep(1200*(t+1))}}
+  if(ok){done++;pending=pending.filter(x=>x!==m);st.textContent=`사진 보내는 중 ${done}/${total} · Sending photos`}
+ }
+ if(pending.length){st.innerHTML=`<span class="err">사진 ${pending.length}장을 보내지 못했습니다. 아래 단추를 눌러 주세요. / ${pending.length} photo(s) not sent. Please tap the button below.</span>`;$('#wRetry').hidden=false;return false}
+ st.textContent='';$('#wRetry').hidden=true;return true;
+}
+$('#retryBtn').addEventListener('click',async()=>{$('#retryBtn').disabled=true;await sendFiles();$('#retryBtn').disabled=false});
+async function submit(){
+ const st=$('#stI'),nm=$('#nm').value.trim();
+ if(!nm){st.innerHTML='<span class="err">이름을 써 주세요. / Please write your name.</span>';$('#nm').focus();return}
+ if(!$('#agree').checked){st.innerHTML='<span class="err">개인정보 수집·이용에 동의해 주세요. / Please check “I agree”.</span>';return}
+ const lv=$('#lang').value,lang=lv==='other'?$('#langOther').value.trim():lv;
+ const p={no:$('#no').value.trim(),name:nm,goal:goalYes()?'yes':'no',field:$('#field').value.trim(),org:$('#org').value.trim(),hope:$('#hope').value.trim(),major:$('#major').value.trim(),lang,res_txt:$('#resTxt').value.trim(),consent:true,file_count:iImgs.length};
+ $('#submit').disabled=true;st.textContent='보내는 중입니다… / Sending…';
+ try{
+  let r=null;for(let t=0;t<3&&!r;t++){try{r=await rpc('booth_submit',{p})}catch(e){if(e.status&&e.status<500&&!/busy/.test(e.message))throw e;await sleep(1500*(t+1))}}
+  if(!r||!r.token)throw new Error('no token');
+  TOK=r.token;NO=p.no;localStorage.setItem('booth_tok',TOK);localStorage.setItem('booth_no',NO);
+  pending=iImgs.map((m,i)=>({seq:i,b:m.b,name:m.name}));
+  showWait();await sendFiles();
+ }catch(e){st.innerHTML='<span class="err">보내지 못했습니다. 인터넷 연결을 확인하고 한 번 더 눌러 주세요. / Could not send. Check the internet and try again.</span>'}
+ finally{$('#submit').disabled=false}
+}
+$('#submit').addEventListener('click',submit);
+const two=x=>{if(!x)return '';const ko=x[0]||'',tr=x[1]||'';return tr&&tr!==ko?`<span class="tr" dir="auto">${esc(tr)}</span><span class="ko">(${esc(ko)})</span>`:`<span class="tr">${esc(ko)}</span>`};
+function render(s){
+ const ph=(s&&s.phone)||{};
+ $('#wNo').textContent=NO||(s&&s.no)||'';
+ let h='';
+ if(!ph.stage||ph.stage==='wait')h=`<h2>접수되었습니다</h2><p>잠시 기다려 주세요. 차례가 되면 부르겠습니다.<br><span class="hint">Submitted. Please wait. We will call you.</span></p>`;
+ else{h=`<h2>${two(ph.title)}</h2>`+(ph.msg?`<p>${two(ph.msg)}</p>`:'');
+  if(Array.isArray(ph.steps)&&ph.steps.length)h+=`<ol class="steps">${ph.steps.map((x,i)=>`<li class="${i===ph.now?'on':i<ph.now?'done':''}">${i+1}. ${two(x)}</li>`).join('')}</ol>`}
+ $('#wBody').innerHTML=h;
+}
+let poll=null;
+async function tick(){if(!TOK)return;try{const s=await rpc('booth_status',{p_token:TOK});if(!s){return}render(s)}catch(e){}}
+function showWait(){$('#form').hidden=true;$('#waitBox').hidden=false;render(null);scrollTo(0,0);clearInterval(poll);tick();poll=setInterval(tick,3000)}
+$('#newBtn').addEventListener('click',()=>{if(!confirm('처음부터 다시 접수할까요? / Start a new check-in?'))return;clearInterval(poll);TOK='';NO='';pending=[];localStorage.removeItem('booth_tok');localStorage.removeItem('booth_no');iImgs=[];thumbs();['#no','#nm','#field','#org','#hope','#major','#resTxt','#langOther'].forEach(k=>$(k).value='');$('#agree').checked=false;$('#stF').textContent='';$('#stI').textContent='';$('#waitBox').hidden=true;$('#form').hidden=false;scrollTo(0,0)});
+if(TOK)showWait();
+</script>
+</body>
+</html>
