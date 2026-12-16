@@ -61,12 +61,13 @@
 
 
   /* ===== 카드뉴스 ===== */
-  .deck{position:relative;height:100svh;min-height:600px;display:flex;flex-direction:column;background:#E9E2D5;overflow:hidden}
+  .deck{position:relative;min-height:100svh;display:flex;flex-direction:column;background:#E9E2D5;overflow:hidden}
   .deck-top{display:flex;justify-content:space-between;align-items:center;padding:14px 20px 10px;max-width:720px;width:100%;margin:0 auto}
-  .track{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:12px;padding:0 max(20px,calc((100vw - 680px)/2));-webkit-overflow-scrolling:touch}
+  .track{flex:1;display:flex;align-items:stretch;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:12px;padding:0 max(20px,calc((100vw - 680px)/2));-webkit-overflow-scrolling:touch}
   .track::-webkit-scrollbar{display:none}
-  .card{flex:0 0 100%;max-width:680px;scroll-snap-align:center;border-radius:18px;overflow:hidden;position:relative;display:flex;flex-direction:column;justify-content:flex-end;box-shadow:0 6px 24px rgba(40,30,10,.12)}
+  .card{flex:0 0 100%;max-width:680px;min-height:calc(100svh - 190px);scroll-snap-align:center;border-radius:18px;overflow:hidden;position:relative;display:flex;flex-direction:column;justify-content:flex-end;box-shadow:0 6px 24px rgba(40,30,10,.12)}
   .card .txt{position:relative;padding:26px 24px 28px}
+  .card.photo .txt{margin-top:140px}
   .card .eyebrow{font-size:13px;font-weight:700;letter-spacing:.04em;line-height:1.4;margin:0 0 8px}
   .card h1,.card h2{margin:0 0 14px;font-weight:800;letter-spacing:-.02em;text-wrap:balance;word-break:keep-all}
   .card h1{font-size:29px;line-height:1.32}
@@ -89,7 +90,7 @@
   .steps3 li:before{content:counter(k);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:#fff;color:var(--cobalt);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
   .steps3 b{display:block;font-size:15.5px;line-height:26px}
   .card.split{background:var(--paper);color:var(--ink);border:1px solid var(--line);justify-content:flex-start}
-  .card.split .pics{display:grid;grid-template-columns:1fr 1fr;gap:3px;flex:1;min-height:96px}
+  .card.split .pics{display:grid;grid-template-columns:1fr 1fr;gap:3px;flex:1;min-height:120px}
   .card.split .pics div{background:center/cover no-repeat #ccc}
   .card.split .txt{padding:22px 24px 24px}
   .card.split p{font-size:14.5px;line-height:1.64}
@@ -255,7 +256,7 @@
           <div><dt>자격</dt><dd>목적에 동의하는 만&nbsp;14세 이상</dd></div>
           <div><dt>권리</dt><dd>총회에서 함께 결정합니다(의결권)</dd></div>
           <div><dt>참여</dt><dd>원할 때만 참여합니다</dd></div>
-          <div><dt>회비</dt><dd>가입비 없음, 본인 뜻대로</dd></div>
+          <div><dt>회비</dt><dd>가입비 없음, 회비는 자율 납부</dd></div>
           <div><dt>탈퇴</dt><dd>언제든 가능, 정보는 바로 파기</dd></div>
         </dl>
         <a class="cta" href="#joinForm">가입 신청서 쓰기</a>
@@ -337,7 +338,7 @@
         <div class="consent">
           <div class="head"><input type="checkbox" id="c1" class="cc"><label for="c1"><small class="req">필수</small>네다바웨이 정관에 동의하고 정회원으로 가입합니다</label></div>
           <details><summary>내용 보기</summary><div class="terms">
-            정회원은 총회에 참석해 의결할 권리를 가집니다. 가입일은 이 신청서를 제출한 날로 합니다. 정관 전문은 <a href="https://nedabah.org" target="_blank" rel="noopener">네다바웨이 홈페이지</a>에서 보실 수 있고, 요청하시면 문자나 메일로 보내 드립니다.
+            정회원은 총회에 참석해 의결할 권리를 가집니다. 신청서는 정관 제7조에 따라 가입 승인을 거쳐 회원명부에 등재되며, 가입일은 신청서를 제출한 날로 합니다. 회비는 정관 제10조에 따라 자발적으로 내는 것을 원칙으로 하며, 내지 않아도 불이익이 없습니다. 정관 전문은 <a href="https://nedabah.org" target="_blank" rel="noopener">네다바웨이 홈페이지</a>에서 보실 수 있고, 요청하시면 문자나 메일로 보내 드립니다.
           </div></details>
         </div>
 
