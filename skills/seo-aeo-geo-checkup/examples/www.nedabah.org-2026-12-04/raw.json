@@ -1,0 +1,153 @@
+{
+ "tool": "seo-aeo-geo-checkup",
+ "version": "1.0.0",
+ "input": "nedabah.org",
+ "url": "https://nedabah.org",
+ "checked_at": "2026-12-04T14:34:10+00:00",
+ "items": [
+  {
+   "rule": "R1S",
+   "title": "robots.txt가 검색 로봇을 막지 않는다",
+   "status": "pass",
+   "evidence": "robots.txt 200; 막힌 검색 로봇: 없음"
+  },
+  {
+   "rule": "R1A",
+   "title": "robots.txt가 AI 검색 로봇을 막지 않는다",
+   "status": "pass",
+   "evidence": "robots.txt 200; 막힌 AI 검색 로봇: 없음"
+  },
+  {
+   "rule": "R2S",
+   "title": "검색 로봇이 실제로 접속된다(방화벽·CDN)",
+   "status": "pass",
+   "evidence": "Googlebot 200, Yeti 200, Bingbot 200"
+  },
+  {
+   "rule": "R2A",
+   "title": "AI 검색 로봇이 실제로 접속된다(방화벽·CDN)",
+   "status": "pass",
+   "evidence": "OAI-SearchBot 200, ChatGPT-User 200, Claude-SearchBot 200, PerplexityBot 200"
+  },
+  {
+   "rule": "R3",
+   "title": "사이트맵이 있고 robots.txt에 연결돼 있다",
+   "status": "pass",
+   "evidence": "https://www.nedabah.org/sitemap.xml → 200, 주소 57개, robots.txt 연결 예"
+  },
+  {
+   "rule": "R5",
+   "title": "사이트맵 주소가 열리고 막혀 있지 않다",
+   "status": "pass",
+   "evidence": "표본 12개 중 robots 차단 0개, 200 아닌 응답 0개"
+  },
+  {
+   "rule": "R4",
+   "title": "noindex·nosnippet이 없다",
+   "status": "pass",
+   "evidence": "robots 지시어: 없음"
+  },
+  {
+   "rule": "B1",
+   "title": "자바스크립트 없이 본문이 읽힌다",
+   "status": "pass",
+   "evidence": "원본 HTML 글자 7986 / 브라우저 렌더링 4073 = 196%"
+  },
+  {
+   "rule": "B2",
+   "title": "대표 제목(H1)이 하나다",
+   "status": "pass",
+   "evidence": "H1 1개: 사람들과 함께, 자립을 위한 행복한 성장 — 네다바웨이 김창환 강사"
+  },
+  {
+   "rule": "C1",
+   "title": "title이 있고 잘리지 않는다",
+   "status": "pass",
+   "evidence": "title 표시 폭 60: 네다바웨이 NEDABAHWAY — 제주 진로·취업·자립 교육 비영리단체"
+  },
+  {
+   "rule": "C2",
+   "title": "meta description이 적절하다",
+   "status": "partial",
+   "evidence": "description 표시 폭 214: 제주 서귀포의 교육 비영리단체 네다바웨이(NEDABAHWAY). 청소년 진로교육, 청년 취업 컨설팅(데이터 분석 기반 면접·자…"
+  },
+  {
+   "rule": "C3",
+   "title": "canonical이 있다",
+   "status": "pass",
+   "evidence": "canonical: https://www.nedabah.org/"
+  },
+  {
+   "rule": "C4",
+   "title": "공유 이미지(og:image)가 있다",
+   "status": "pass",
+   "evidence": "og:image: https://www.nedabah.org/assets/og-default.jpg"
+  },
+  {
+   "rule": "D1",
+   "title": "기관·업체 구조화 데이터가 올바르다",
+   "status": "pass",
+   "evidence": "JSON-LD 1개, 문법 오류 0개, 타입: AdministrativeArea, Country, EducationalOrganization, NGO, Offer, OfferCatalog, Person, PostalAddress"
+  },
+  {
+   "rule": "Q1",
+   "title": "질문과 답 구성이 있다",
+   "status": "fail",
+   "evidence": "FAQ 구조화 데이터 없음, 질문형 소제목 0개"
+  },
+  {
+   "rule": "E1",
+   "title": "llms.txt가 있다",
+   "status": "pass",
+   "evidence": "/llms.txt → 200"
+  },
+  {
+   "rule": "H1",
+   "title": "HTTPS와 모바일 설정",
+   "status": "pass",
+   "evidence": "주소 https://www.nedabah.org/, viewport 있음"
+  },
+  {
+   "rule": "H3",
+   "title": "보안 헤더와 버전 노출",
+   "status": "partial",
+   "evidence": "빠진 헤더: strict-transport-security, content-security-policy, x-content-type-options, x-frame-options, referrer-policy; 버전 노출: 없음"
+  },
+  {
+   "rule": "H4",
+   "title": "이미지 설명(alt)",
+   "status": "partial",
+   "evidence": "이미지 16개 중 alt 없음 7개"
+  }
+ ],
+ "info": [
+  "학습 전용 로봇 차단(감점 없음, 운영자 선택): 없음"
+ ],
+ "owner_checks": [
+  "네이버 서치어드바이저에 사이트가 등록돼 있는지 (소유 확인 태그 못 찾음, 파일 방식일 수도 있음)",
+  "Bing 웹마스터 도구에 등록돼 있는지 (ChatGPT 검색이 Bing 색인을 많이 씁니다; 확인 태그 발견)",
+  "구글 서치 콘솔에 등록돼 있는지 (확인 태그 발견)",
+  "네이버 플레이스·지도 정보(상호, 주소, 전화)가 홈페이지와 똑같은지"
+ ],
+ "final_url": "https://www.nedabah.org/",
+ "score": 93,
+ "gate_failures": [],
+ "lenses": {
+  "SEO": {
+   "score": 96,
+   "state": "좋음",
+   "critical": []
+  },
+  "AEO": {
+   "score": 88,
+   "state": "좋음",
+   "critical": []
+  },
+  "GEO": {
+   "score": 100,
+   "state": "좋음",
+   "critical": []
+  }
+ },
+ "unknown": []
+}
