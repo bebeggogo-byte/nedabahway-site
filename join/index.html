@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>네다바웨이 회원 가입</title>
+<meta name="description" content="서귀포에서 시작한 교육 비영리단체 네다바웨이의 정회원 가입 페이지입니다.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="네다바웨이 NEDABAHWAY">
+<meta property="og:title" content="네다바웨이의 정회원이 되어 주세요">
+<meta property="og:description" content="서귀포에서 자립과 봉사를 교육하는 비영리단체 네다바웨이가 정회원을 최소 100명 모집합니다. 가입은 3분이면 됩니다.">
+<meta property="og:url" content="https://nedabah.org/join/">
+<meta property="og:image" content="https://nedabah.org/join/img/og_share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --bg:#F4EFE6; --paper:#FFFDF9; --ink:#1F1D1A; --sub:#5E5A53; --line:#DDD5C7;
+    --cobalt:#1F4FB8; --cobalt-soft:#E6ECF8; --warn:#A33A1F;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:17px;line-height:1.75;word-break:keep-all}
+  a{color:var(--cobalt)}
+  .wrap{max-width:720px;margin:0 auto;padding:0 22px}
+  header.top{padding:22px 0;border-bottom:1px solid var(--line)}
+  header.top .wrap{display:flex;justify-content:space-between;align-items:center}
+  .brand{font-weight:800;letter-spacing:.14em;font-size:15px}
+  .brand small{display:block;font-weight:500;letter-spacing:.02em;color:var(--sub);font-size:12px}
+  .hero{padding:56px 0 36px}
+  .eyebrow{color:var(--cobalt);font-weight:700;font-size:14px;letter-spacing:.06em}
+  h1{font-size:34px;line-height:1.35;margin:10px 0 16px;font-weight:800;letter-spacing:-.02em}
+  .lead{font-size:18px;color:var(--sub);margin:0}
+  .counter{margin-top:30px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+  .counter .num{font-size:30px;font-weight:800}
+  .counter .num b{color:var(--cobalt)}
+  .bar{height:10px;background:#ECE5D8;border-radius:10px;overflow:hidden;margin-top:10px}
+  .bar i{display:block;height:100%;width:0;background:var(--cobalt);transition:width .8s}
+  .counter p{margin:8px 0 0;font-size:14px;color:var(--sub)}
+  section.story{padding:36px 0;border-top:1px solid var(--line)}
+  section.story h2{font-size:23px;margin:0 0 14px;line-height:1.45;letter-spacing:-.01em}
+  section.story p{margin:0 0 14px}
+  .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0 6px}
+  .fact{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 14px}
+  .fact b{display:block;font-size:24px;color:var(--cobalt);line-height:1.3}
+  .fact span{font-size:13.5px;color:var(--sub);line-height:1.5;display:block;margin-top:4px}
+  .quote{border-left:3px solid var(--cobalt);padding:4px 0 4px 18px;margin:22px 0;font-weight:700;font-size:19px}
+  .steps{counter-reset:s;list-style:none;padding:0;margin:18px 0 0}
+  .steps li{counter-increment:s;position:relative;padding:0 0 16px 44px}
+  .steps li:before{content:counter(s);position:absolute;left:0;top:2px;width:28px;height:28px;border-radius:50%;background:var(--cobalt);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .steps b{display:block}
+  .member-info{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:6px 22px}
+  .member-info dl{margin:0}
+  .member-info div{display:grid;grid-template-columns:96px 1fr;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .member-info div:last-child{border-bottom:0}
+  .member-info dt{font-weight:700;color:var(--cobalt)}
+  .member-info dd{margin:0}
+  .cta{display:block;text-align:center;background:var(--cobalt);color:#fff;text-decoration:none;font-weight:700;font-size:18px;padding:17px;border-radius:12px;margin:26px 0 0}
+
+
+  /* ===== 카드뉴스 ===== */
+  .deck{position:relative;height:100svh;min-height:560px;display:flex;flex-direction:column;background:#E9E2D5;overflow:hidden}
+  .deck-top{display:flex;justify-content:space-between;align-items:center;padding:14px 18px 10px;max-width:720px;width:100%;margin:0 auto}
+  .track{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:12px;padding:0 max(18px,calc((100vw - 684px)/2));-webkit-overflow-scrolling:touch}
+  .track::-webkit-scrollbar{display:none}
+  .card{flex:0 0 100%;max-width:684px;scroll-snap-align:center;border-radius:18px;overflow:hidden;position:relative;display:flex;flex-direction:column;justify-content:flex-end;box-shadow:0 6px 24px rgba(40,30,10,.12)}
+  .card .txt{position:relative;padding:24px 22px 26px}
+  .card h1{font-size:30px;margin:6px 0 12px;line-height:1.3}
+  .card h2{font-size:24px;margin:6px 0 12px;line-height:1.38;letter-spacing:-.01em}
+  .card p{margin:0;font-size:16px;line-height:1.7}
+  .card.photo{background:var(--img) center/cover no-repeat #3a3a3a;color:#fff}
+  .card.photo:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 25%,rgba(10,12,20,.55) 55%,rgba(10,12,20,.86) 100%)}
+  .card.photo .eyebrow{color:#BFD0FF}
+  .card.photo.dense:before{background:linear-gradient(180deg,rgba(10,12,20,.15) 0%,rgba(10,12,20,.72) 30%,rgba(10,12,20,.9) 100%)}
+  .card.solid{justify-content:center}
+  .card.cobalt{background:var(--cobalt);color:#fff}
+  .card.cobalt .big{font-size:27px;line-height:1.45}
+  .eyebrow.light{color:#BFD0FF}
+  .card.paper{background:var(--paper);color:var(--ink);border:1px solid var(--line)}
+  .txt.center{text-align:left}
+  .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 14px}
+  .nums div{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:10px 9px}
+  .nums b{display:block;font-size:21px}
+  .nums span{display:block;font-size:12px;line-height:1.45;opacity:.9;margin-top:2px}
+  .steps3{list-style:none;padding:0;margin:4px 0 0;counter-reset:k}
+  .steps3 li{counter-increment:k;position:relative;padding:0 0 10px 38px;font-size:15.5px;line-height:1.6}
+  .steps3 li:before{content:counter(k);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;background:#fff;color:var(--cobalt);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+  .steps3 b{display:block}
+  .card.split{background:var(--paper);color:var(--ink);border:1px solid var(--line);justify-content:flex-start}
+  .card.split .pics{display:grid;grid-template-columns:1fr 1fr;gap:4px;flex:1;min-height:90px}
+  .card.split .pics div{background:center/cover no-repeat #ccc}
+  .card.split .txt{padding-top:18px}
+  .card.split p{font-size:14px;line-height:1.62}
+  .card.split .txt{padding-bottom:20px}
+  .card p.p2{margin-top:10px}
+  .info{margin:4px 0 0}
+  .info div{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15.5px}
+  .info dt{font-weight:800;color:var(--cobalt)}
+  .info dd{margin:0}
+  .card .cta{margin-top:18px}
+  .deck-nav{display:flex;align-items:center;justify-content:center;gap:14px;padding:10px 0 4px}
+  .deck-nav button{width:36px;height:36px;border-radius:50%;border:1px solid #CFC6B6;background:#fff;font-size:22px;line-height:1;cursor:pointer;color:var(--ink)}
+  .dots{display:flex;gap:6px}
+  .dots i{width:7px;height:7px;border-radius:50%;background:#C9BFAE;cursor:pointer;transition:all .25s}
+  .dots i.on{width:22px;border-radius:5px;background:var(--cobalt)}
+  .down{display:block;text-align:center;background:var(--cobalt);color:#fff;font-weight:800;text-decoration:none;padding:14px;margin:8px 18px 14px;border-radius:12px;max-width:684px}
+  @media (min-width:720px){.down{margin:8px auto 16px;width:684px}}
+  @media (max-height:700px){.card h1{font-size:25px}.card h2{font-size:20px}.card p{font-size:14.5px}.card.cobalt .big{font-size:22px}.nums b{font-size:18px}.steps3 li,.info div{font-size:14px}}
+
+  /* form */
+  form{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:28px 22px;margin:10px 0 40px}
+  .field{margin-bottom:22px}
+  label.l{display:block;font-weight:700;margin-bottom:8px;font-size:16px}
+  label.l em{color:var(--warn);font-style:normal;margin-left:3px}
+  .hint{font-size:13.5px;color:var(--sub);margin-top:6px;line-height:1.55}
+  input[type=text],input[type=tel],input[type=email],input[type=date],select{width:100%;font:inherit;font-size:17px;padding:13px 14px;border:1px solid #CFC6B6;border-radius:10px;background:#fff;color:var(--ink);-webkit-appearance:none;appearance:none}
+  input:focus,select:focus{outline:2px solid var(--cobalt);outline-offset:1px;border-color:var(--cobalt)}
+  .row{display:flex;gap:8px}
+  .row input{flex:1}
+  .btn-sub{white-space:nowrap;font:inherit;font-size:15px;font-weight:700;padding:0 16px;border-radius:10px;border:1px solid var(--cobalt);background:#fff;color:var(--cobalt);cursor:pointer}
+  .birth{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips label{display:inline-flex;align-items:center;gap:6px;border:1px solid #CFC6B6;border-radius:30px;padding:8px 14px;font-size:15px;cursor:pointer;background:#fff}
+  .chips input{accent-color:var(--cobalt)}
+  .sig-box{position:relative;border:1.5px dashed #B9AE9A;border-radius:12px;background:#fff;touch-action:none;height:190px}
+  .sig-box canvas{display:block;width:100%;height:100%;border-radius:12px;cursor:crosshair}
+  .sig-box .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#B9AE9A;font-size:16px;pointer-events:none}
+  .sig-box .line{position:absolute;left:22px;right:22px;bottom:44px;border-bottom:1px solid #E4DCCD;pointer-events:none}
+  .sig-tools{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:14px;color:var(--sub)}
+  .sig-tools button{white-space:nowrap;flex:none;margin-left:10px;font:inherit;font-size:14px;background:none;border:1px solid #CFC6B6;border-radius:8px;padding:6px 12px;cursor:pointer;color:var(--ink)}
+  .consent{border:1px solid var(--line);border-radius:12px;margin-bottom:12px;background:#fff}
+  .consent .head{display:flex;align-items:flex-start;gap:10px;padding:15px 16px}
+  .consent .head input{width:22px;height:22px;margin-top:3px;accent-color:var(--cobalt);flex:none}
+  .consent .head label{font-weight:700;font-size:16px;line-height:1.5;cursor:pointer}
+  .consent .head label small{display:inline-block;font-weight:700;font-size:12.5px;padding:1px 7px;border-radius:5px;margin-right:6px;vertical-align:2px}
+  .req{background:var(--cobalt-soft);color:var(--cobalt)}
+  .opt{background:#EEE9DF;color:var(--sub)}
+  details{border-top:1px solid var(--line)}
+  details summary{padding:10px 16px;font-size:14px;color:var(--sub);cursor:pointer}
+  .terms{padding:0 16px 14px;font-size:14px;line-height:1.65}
+  .terms table{width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:13.5px}
+  .terms th,.terms td{border:1px solid var(--line);padding:7px 8px;vertical-align:middle;text-align:left}
+  .terms th{background:#F7F3EC;text-align:center;width:28%}
+  .terms .strong{font-weight:800;font-size:15px;text-decoration:underline}
+  .allcheck{display:flex;align-items:center;gap:10px;padding:14px 16px;border-radius:12px;background:var(--cobalt-soft);font-weight:800;margin-bottom:12px}
+  .allcheck input{width:22px;height:22px;accent-color:var(--cobalt)}
+  .submit{width:100%;font:inherit;font-size:18px;font-weight:800;color:#fff;background:var(--cobalt);border:0;border-radius:12px;padding:18px;cursor:pointer;margin-top:10px}
+  .submit:disabled{opacity:.55;cursor:default}
+  .err{color:var(--warn);font-size:14px;margin-top:6px;display:none}
+  .field.bad .err{display:block}
+  .field.bad input,.field.bad select,.field.bad .sig-box{border-color:var(--warn)}
+  .done{display:none;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:40px 24px;text-align:center;margin:10px 0 40px}
+  .done h3{font-size:24px;margin:8px 0 12px}
+  .done .no{display:inline-block;margin-top:12px;background:var(--cobalt-soft);color:var(--cobalt);font-weight:800;border-radius:8px;padding:6px 14px}
+  .notice{background:#FFF4E5;border:1px solid #F0D2A8;border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:18px;display:none}
+  footer{border-top:1px solid var(--line);padding:26px 0 50px;font-size:13.5px;color:var(--sub);line-height:1.7}
+  @media (max-width:560px){
+    body{font-size:16.5px}
+    h1{font-size:28px}
+    .facts{grid-template-columns:1fr 1fr}
+    .member-info div{grid-template-columns:1fr;gap:2px}
+  }
+</style>
+</head>
+<body>
+
+<!-- 카드뉴스 소개: 첫 화면에 스크롤 없이 보임 -->
+<section class="deck" id="deck" aria-label="네다바웨이 소개 카드뉴스">
+  <div class="deck-top">
+    <div class="brand">NEDABAHWAY<small>네다바웨이 · 서귀포</small></div>
+  </div>
+
+  <div class="track" id="track">
+    <!-- 1 -->
+    <article class="card photo" style="--img:url('img/01_seogwipo.jpg')">
+      <div class="txt">
+        <div class="eyebrow">정회원 최소 100명 모집</div>
+        <h1>네다바웨이의<br>정회원이 되어 주세요</h1>
+        <p>네다바웨이는 서귀포에서 자립과 봉사를 주제로 교육하는 비영리단체입니다. 비영리민간단체 등록을 준비하고 있으며, 총회에서 함께 결정할 정회원이 최소 100명 필요합니다.</p>
+      </div>
+    </article>
+    <!-- 2 -->
+    <article class="card photo" style="--img:url('img/02_workshop.jpg')">
+      <div class="txt">
+        <div class="eyebrow">지금까지</div>
+        <h2>서귀포에서 해 온 일</h2>
+        <div class="nums">
+          <div><b>12년</b><span>교육 현장 경력<br>(그중 10년 제주)</span></div>
+          <div><b>100회+</b><span>해마다 진행한 제주 학교·기관 강의(2020~2025)</span></div>
+          <div><b>2025.3</b><span>네다바웨이 설립</span></div>
+        </div>
+        <p>지금은 자활센터 근무자와 참여자, 자립을 준비하는 청년, 취업을 준비하는 장애인과 함께 교육하고 있습니다.</p>
+      </div>
+    </article>
+    <!-- 3 -->
+    <article class="card photo" style="--img:url('img/07_lecture.jpg')">
+      <div class="txt">
+        <div class="eyebrow">현장에서</div>
+        <h2>네다바웨이는 자발성에서 나오는 이타성으로 일합니다</h2>
+        <p>교육을 받은 사람이 자립하고, 자립한 사람이 다시 다른 사람을 돕도록 교육합니다. 사진은 2024년 8월 김창환 대표가 청년들과 함께한 강의 현장입니다.</p>
+      </div>
+    </article>
+    <!-- 4 -->
+    <article class="card photo dense" style="--img:url('img/03_records.jpg')">
+      <div class="txt">
+        <div class="eyebrow">일하는 방식</div>
+        <h2>구성원이 함께 프로그램을 만듭니다</h2>
+        <p>네다바웨이는 교육과 프로그램, 콘텐츠를 만듭니다. 구성원들의 자발적인 활동으로 전문적인 프로그램이 갖춰지도록 돕습니다.</p>
+        <ol class="steps3" style="margin-top:12px">
+          <li><b>만들기</b>구성원이 자발적으로 참여해 교육·프로그램·콘텐츠를 만듭니다.</li>
+          <li><b>갖추기</b>서귀포·제주에서 운영하고 기록하며 전문적인 프로그램으로 다듬습니다.</li>
+          <li><b>공급과 정착</b>필요한 곳에 공급하고, 현지에 맞게 정착하는 과정까지 함께합니다.</li>
+        </ol>
+      </div>
+    </article>
+    <!-- 5 -->
+    <article class="card split">
+      <div class="pics"><div style="background-image:url('img/04_asia.jpg')"></div><div style="background-image:url('img/05_africa.jpg')"></div></div>
+      <div class="txt">
+        <div class="eyebrow">앞으로</div>
+        <h2>처음 교육봉사를 했던 지역으로 다시 갑니다</h2>
+        <p>대학생 시절, 김창환 대표는 인도와 인도차이나반도의 미얀마·태국·캄보디아·베트남·라오스를 직접 찾아가 아웃리치와 교육봉사를 했습니다. 그 뒤 12년 동안 한국의 학교와 기관에서 교육 경험을 쌓았고, 이제 그 경험을 처음 교육봉사를 시작한 지역으로 가져가려 합니다.</p>
+        <p class="p2">미얀마에서는 2021년 군부 쿠데타 이후 많은 청년이 학업과 생계를 잃었고, 아프리카 여러 개발도상국의 청년들도 배울 기회가 부족합니다. 네다바웨이는 제주에서 효과를 확인한 교육을 현지 사정에 맞게 고쳐, 그 지역의 교사·청년 지도자와 함께 운영합니다.</p>
+      </div>
+    </article>
+    <!-- 6 (대표 결정: SHOW_PARTNER_SECTION) -->
+    <article class="card photo dense" id="partnerSection" style="--img:url('img/06_together.jpg')">
+      <div class="txt">
+        <div class="eyebrow">함께하는 사람들</div>
+        <h2>전문성을 가진 개인들이 함께 시작합니다</h2>
+        <p>네다바웨이는 교회 공동체에서 오래 함께 성찰하고 배워 온 사람들이 모여 시작했습니다. 해외 여러 지역의 현지 공동체를 섬겨 온 성령일 선교사의 사역에 공감한 것이 출발점입니다.</p>
+        <p class="p2">교육·코칭·상담·행정·돌봄의 전문성을 가진 개인들이 그 지역과 해외 현장에서 일하며 돕고, 새로운 인재를 육성하고 세우는 팀이 되기를 기대합니다. 가정들이 함께 참여하는 단체의 형태를 갖추는 것도 바라는 일입니다. 이번 정회원 모집은 그 첫 단계입니다.</p>
+      </div>
+    </article>
+    <!-- 7 -->
+    <article class="card solid paper">
+      <div class="txt">
+        <div class="eyebrow">정회원이 되면</div>
+        <h2>부담 없이, 본인 뜻대로</h2>
+        <dl class="info">
+          <div><dt>자격</dt><dd>목적에 동의하는 만 14세 이상</dd></div>
+          <div><dt>권리</dt><dd>총회에서 함께 결정합니다(의결권)</dd></div>
+          <div><dt>참여</dt><dd>원할 때만 참여합니다. 강요하지 않습니다</dd></div>
+          <div><dt>회비</dt><dd>정관에 따라 본인 뜻대로. 가입비 없음</dd></div>
+          <div><dt>탈퇴</dt><dd>알려 주시면 바로 처리하고 정보를 파기합니다</dd></div>
+        </dl>
+        <a class="cta" href="#joinForm">가입 신청서 쓰기</a>
+      </div>
+    </article>
+  </div>
+
+  <div class="deck-nav">
+    <button type="button" id="prev" aria-label="이전 카드">‹</button>
+    <div class="dots" id="dots"></div>
+    <button type="button" id="next" aria-label="다음 카드">›</button>
+  </div>
+  <a class="down" href="#joinForm">바로 가입 신청하기 ↓</a>
+</section>
+
+<main class="wrap">
+  <!-- 6. 가입 신청서 -->
+  <section class="story" id="joinForm" style="border-top:0;padding-top:34px">
+    <h2>정회원 가입 신청서</h2>
+    <p class="hint" style="margin-top:-6px">작성에 3분 정도 걸립니다. 입력하신 정보는 회원명부와 비영리민간단체 등록 서류에만 씁니다.</p>
+    <div class="notice" id="previewNote">지금은 미리보기 화면입니다. 신청서를 제출해도 저장되지 않습니다.</div>
+
+    <form id="f" novalidate>
+      <div class="field" data-f="name">
+        <label class="l" for="name">성명<em>*</em></label>
+        <input type="text" id="name" autocomplete="name" maxlength="30" placeholder="홍길동">
+        <div class="err">성명을 입력해 주세요.</div>
+      </div>
+
+      <div class="field" data-f="birth">
+        <label class="l">생년월일<em>*</em></label>
+        <div class="birth">
+          <select id="by" aria-label="태어난 해"></select>
+          <select id="bm" aria-label="태어난 달"></select>
+          <select id="bd" aria-label="태어난 날"></select>
+        </div>
+        <div class="err" id="birthErr">생년월일을 선택해 주세요.</div>
+      </div>
+
+      <div class="field" data-f="phone">
+        <label class="l" for="phone">휴대전화<em>*</em></label>
+        <input type="tel" id="phone" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="010-0000-0000">
+        <div class="err">휴대전화 번호를 정확히 입력해 주세요.</div>
+      </div>
+
+      <div class="field" data-f="addr">
+        <label class="l" for="addr">주소<em>*</em></label>
+        <div class="row">
+          <input type="text" id="addr" autocomplete="street-address" placeholder="도로명 주소">
+          <button type="button" class="btn-sub" id="addrBtn">주소 찾기</button>
+        </div>
+        <input type="text" id="addr2" placeholder="상세 주소 (동·호수)" style="margin-top:8px">
+        <div class="hint">회원명부에 주소가 들어가야 해서 받습니다. 우편물은 보내지 않습니다.</div>
+        <div class="err">주소를 입력해 주세요.</div>
+      </div>
+
+      <div class="field" data-f="email">
+        <label class="l" for="email">이메일 <span style="font-weight:500;color:var(--sub);font-size:14px">(선택)</span></label>
+        <input type="email" id="email" autocomplete="email" placeholder="총회 안내를 메일로 받으실 분만">
+        <div class="err">이메일 형식을 확인해 주세요.</div>
+      </div>
+
+      <div class="field">
+        <label class="l">함께하고 싶은 일 <span style="font-weight:500;color:var(--sub);font-size:14px">(선택, 여러 개 가능)</span></label>
+        <div class="chips" id="interests">
+          <label><input type="checkbox" value="교육·강의"> 교육·강의</label>
+          <label><input type="checkbox" value="코칭·상담"> 코칭·상담</label>
+          <label><input type="checkbox" value="봉사활동"> 봉사활동</label>
+          <label><input type="checkbox" value="행정·기록"> 행정·기록</label>
+          <label><input type="checkbox" value="해외 교육 지원"> 해외 교육 지원</label>
+          <label><input type="checkbox" value="총회 참석만"> 총회 참석만</label>
+        </div>
+      </div>
+
+      <div class="field" data-f="consent">
+        <label class="l">동의<em>*</em></label>
+        <label class="allcheck"><input type="checkbox" id="all"> 아래 내용에 모두 동의합니다</label>
+
+        <div class="consent">
+          <div class="head"><input type="checkbox" id="c1" class="cc"><label for="c1"><small class="req">필수</small>네다바웨이 정관에 동의하고 정회원으로 가입합니다</label></div>
+          <details><summary>내용 보기</summary><div class="terms">
+            정회원은 총회에 참석해 의결할 권리를 가집니다. 가입일은 이 신청서를 제출한 날로 합니다. 정관 전문은 <a href="https://nedabah.org" target="_blank" rel="noopener">네다바웨이 홈페이지</a>에서 보실 수 있고, 요청하시면 문자나 메일로 보내 드립니다.
+          </div></details>
+        </div>
+
+        <div class="consent">
+          <div class="head"><input type="checkbox" id="c2" class="cc"><label for="c2"><small class="req">필수</small>개인정보 수집·이용에 동의합니다</label></div>
+          <details><summary>내용 보기</summary><div class="terms">
+            <table>
+              <tr><th>수집 항목</th><td>필수: 성명, 생년월일, 휴대전화, 주소, 서명 / 선택: 이메일, 함께하고 싶은 일</td></tr>
+              <tr><th>목적</th><td>정회원 가입 확인, 회원명부 작성·관리, 총회 소집 안내, 비영리민간단체 등록과 등록요건 유지</td></tr>
+              <tr><th>보유 기간</th><td><span class="strong">회원 탈퇴 시까지. 탈퇴를 요청하시면 지체 없이 파기합니다.</span></td></tr>
+            </table>
+            동의를 거부하실 수 있습니다. 다만 필수 항목에 동의하지 않으시면 회원명부를 만들 수 없어 정회원으로 가입할 수 없습니다.
+          </div></details>
+        </div>
+
+        <div class="consent">
+          <div class="head"><input type="checkbox" id="c3" class="cc"><label for="c3"><small class="req">필수</small>개인정보 제3자 제공에 동의합니다</label></div>
+          <details><summary>내용 보기</summary><div class="terms">
+            <table>
+              <tr><th>받는 곳</th><td><span class="strong">제주특별자치도 (비영리민간단체 등록 담당 부서)</span></td></tr>
+              <tr><th>목적</th><td><span class="strong">비영리민간단체 등록 신청, 등록요건 유지 확인</span></td></tr>
+              <tr><th>제공 항목</th><td>성명, 생년월일, 주소, 가입일자, 연락처</td></tr>
+              <tr><th>보유 기간</th><td><span class="strong">받는 기관의 공문서 보존 기간</span></td></tr>
+            </table>
+            비영리민간단체 등록 서류에는 회원명부가 들어가야 하므로, 이 동의가 없으면 정회원으로 가입할 수 없습니다. 동의를 거부하실 수 있습니다.
+          </div></details>
+        </div>
+
+        <div class="consent">
+          <div class="head"><input type="checkbox" id="c4" class="cc opt-c"><label for="c4"><small class="opt">선택</small>네다바웨이 활동 소식을 문자·메일로 받겠습니다</label></div>
+          <details><summary>내용 보기</summary><div class="terms">
+            교육·봉사 활동 안내를 한 달에 한 번 이내로 보내 드립니다. 동의하지 않으셔도 가입할 수 있고, 총회 안내는 이 동의와 상관없이 보내 드립니다.
+          </div></details>
+        </div>
+        <div class="err">필수 동의 세 가지에 모두 체크해 주세요.</div>
+      </div>
+
+      <div class="field" data-f="sig">
+        <label class="l">서명<em>*</em></label>
+        <div class="sig-box" id="sigBox">
+          <div class="line"></div>
+          <div class="ph" id="sigPh">이곳에 손가락이나 마우스로 서명해 주세요</div>
+          <canvas id="sig"></canvas>
+        </div>
+        <div class="sig-tools"><span>위 내용을 확인하고 본인이 직접 서명합니다.</span><button type="button" id="sigClear">다시 쓰기</button></div>
+        <div class="err">서명을 해 주세요.</div>
+      </div>
+
+      <button type="submit" class="submit" id="submitBtn">가입 신청하기</button>
+      <p class="hint" style="text-align:center;margin-top:12px">제출 후 수정이 필요하시면 nedabah.way@gmail.com 으로 알려 주세요.</p>
+    </form>
+
+    <div class="done" id="done">
+      <div class="eyebrow">가입 완료</div>
+      <h3><span id="doneName"></span>님, 함께해 주셔서 감사합니다</h3>
+      <p style="margin:0;color:var(--sub)">정회원 가입이 접수되었습니다.<br>총회 일정이 정해지면 연락드리겠습니다.</p>
+      <div class="no" id="doneNo"></div>
+      <p style="margin-top:22px"><a href="#" id="shareBtn">이 페이지를 다른 분께 알리기</a></p>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <b>네다바웨이 (NEDABAHWAY)</b> · 대표 김창환<br>
+  제주특별자치도 서귀포시 일주동로 9141, 2층 · nedabah.way@gmail.com<br>
+  개인정보 보호책임자: 김창환 (nedabah.way@gmail.com) · 회원 정보의 열람·정정·삭제·처리정지를 요청하시면 바로 처리해 드립니다.<br>
+  <details style="border:0;margin-top:8px"><summary style="padding:0">개인정보 처리방침</summary>
+    <div style="padding-top:8px">
+    1. 처리 목적: 정회원 가입 확인, 회원명부 작성·관리, 총회 소집 안내, 비영리민간단체 등록과 등록요건 유지.<br>
+    2. 처리 항목: 성명, 생년월일, 휴대전화, 주소, 서명, 가입일자, 동의 기록 / 선택 항목: 이메일, 함께하고 싶은 일. 주민등록번호와 종교 등 민감정보는 받지 않습니다.<br>
+    3. 보유 기간: 회원 탈퇴 시까지. 탈퇴 요청 시 지체 없이 파기합니다.<br>
+    4. 제3자 제공: 제주특별자치도(비영리민간단체 등록 담당 부서)에 성명·생년월일·주소·가입일자·연락처를 제공합니다.<br>
+    5. 처리 위탁: 회원 정보 저장을 위해 데이터베이스 서비스(Supabase, 서울 리전)를 이용합니다.<br>
+    6. 안전성 확보: 저장된 정보는 외부에서 조회할 수 없도록 접근을 막고, 대표와 기록·회계 담당 부대표만 열람합니다.<br>
+    7. 만 14세 미만 아동의 개인정보는 받지 않습니다.<br>
+    8. 정보주체의 권리: 열람·정정·삭제·처리정지를 nedabah.way@gmail.com 으로 요청하실 수 있습니다.<br>
+    시행일: 2026년 12월
+    </div>
+  </details>
+</div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+<script>
+/* ===== 설정 ===== */
+const SUPABASE_URL = "https://quxhgkyuefmrdxzohlcx.supabase.co";      // 예: https://xxxx.supabase.co  (비어 있으면 미리보기 모드)
+const SUPABASE_ANON_KEY = "sb_publishable_ulMUY1wKDUmCKaNoQX7XcQ_fqTRVPXB"; // publishable(anon) 키
+const SHOW_PARTNER_SECTION = true; // 대표 결정: 교회·선교사 비전 단락 공개 여부
+const CONSENT_VERSION = "2026-12-v1";
+
+if(!SHOW_PARTNER_SECTION) document.getElementById('partnerSection').remove();
+
+/* ===== 카드뉴스 넘기기 ===== */
+const track=document.getElementById('track'), dotsEl=document.getElementById('dots');
+function cards(){return [...track.querySelectorAll('.card')];}
+dotsEl.innerHTML=cards().map((_,i)=>`<i data-i="${i}"></i>`).join('');
+function cur(){const w=track.clientWidth;return Math.round(track.scrollLeft/(cards()[0].offsetWidth+12));}
+function go(i){const c=cards();i=Math.max(0,Math.min(c.length-1,i));track.scrollTo({left:c[i].offsetLeft-c[0].offsetLeft,behavior:'smooth'});}
+function upd(){const k=cur();[...dotsEl.children].forEach((d,i)=>d.classList.toggle('on',i===k));}
+track.addEventListener('scroll',()=>requestAnimationFrame(upd));
+dotsEl.onclick=e=>{if(e.target.dataset.i) go(+e.target.dataset.i);};
+document.getElementById('prev').onclick=()=>go(cur()-1);
+document.getElementById('next').onclick=()=>go(cur()+1);
+document.addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea'))return;if(e.key==='ArrowRight')go(cur()+1);if(e.key==='ArrowLeft')go(cur()-1);});
+upd();
+
+
+let sb = null;
+try{ if(SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); }catch(e){}
+if(!sb) document.getElementById('previewNote').style.display='block';
+
+
+/* ===== 생년월일 ===== */
+const by=document.getElementById('by'), bm=document.getElementById('bm'), bd=document.getElementById('bd');
+const now=new Date(), thisY=now.getFullYear();
+by.innerHTML='<option value="">년</option>'+Array.from({length:100},(_,i)=>thisY-14-i).map(y=>`<option>${y}</option>`).join('');
+bm.innerHTML='<option value="">월</option>'+Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}월</option>`).join('');
+function fillDays(){
+  const y=+by.value||2000, m=+bm.value||1, keep=bd.value;
+  const last=new Date(y,m,0).getDate();
+  bd.innerHTML='<option value="">일</option>'+Array.from({length:last},(_,i)=>`<option value="${i+1}">${i+1}일</option>`).join('');
+  if(keep && +keep<=last) bd.value=keep;
+}
+fillDays(); by.onchange=fillDays; bm.onchange=fillDays;
+function age14(y,m,d){ const t=new Date(); let a=t.getFullYear()-y; if(t.getMonth()+1<m||(t.getMonth()+1===m&&t.getDate()<d)) a--; return a>=14; }
+
+/* ===== 휴대전화 ===== */
+const phone=document.getElementById('phone');
+phone.addEventListener('input',()=>{
+  const d=phone.value.replace(/\D/g,'').slice(0,11);
+  phone.value = d.length<4?d : d.length<8? d.slice(0,3)+'-'+d.slice(3) : d.slice(0,3)+'-'+d.slice(3,d.length-4)+'-'+d.slice(-4);
+});
+
+/* ===== 주소 찾기 ===== */
+document.getElementById('addrBtn').onclick=()=>{
+  if(!window.daum || !daum.Postcode){ alert('주소 찾기를 불러오지 못했습니다. 주소를 직접 입력해 주세요.'); document.getElementById('addr').focus(); return; }
+  new daum.Postcode({oncomplete:d=>{ document.getElementById('addr').value=(d.roadAddress||d.jibunAddress); document.getElementById('addr2').focus(); }}).open();
+};
+
+/* ===== 서명 패드 ===== */
+const cv=document.getElementById('sig'), ctx=cv.getContext('2d'), ph=document.getElementById('sigPh');
+let drawing=false, last=null, strokes=0, inkLen=0;
+function sizeCanvas(){
+  const r=cv.getBoundingClientRect(), dpr=Math.max(1,window.devicePixelRatio||1);
+  const img = strokes? cv.toDataURL() : null;
+  cv.width=r.width*dpr; cv.height=r.height*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.lineCap='round'; ctx.lineJoin='round'; ctx.strokeStyle='#14120F';
+  if(img){ const im=new Image(); im.onload=()=>ctx.drawImage(im,0,0,r.width,r.height); im.src=img; }
+}
+sizeCanvas(); window.addEventListener('resize',sizeCanvas);
+function pos(e){ const r=cv.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top,p:e.pressure||0.5}; }
+cv.addEventListener('pointerdown',e=>{ e.preventDefault(); cv.setPointerCapture(e.pointerId); drawing=true; last=pos(e); strokes++; ph.style.display='none';
+  ctx.beginPath(); ctx.arc(last.x,last.y,1.1,0,Math.PI*2); ctx.fillStyle='#14120F'; ctx.fill(); });
+cv.addEventListener('pointermove',e=>{ if(!drawing) return; e.preventDefault();
+  const evs = e.getCoalescedEvents? e.getCoalescedEvents():[e];
+  for(const ev of evs){ const p=pos(ev); const dist=Math.hypot(p.x-last.x,p.y-last.y);
+    const w = ev.pointerType==='pen' ? 1.2+p.p*2.4 : Math.max(1.6, 3.2 - dist*0.08);
+    ctx.lineWidth=w; ctx.beginPath(); ctx.moveTo(last.x,last.y);
+    const mx=(last.x+p.x)/2, my=(last.y+p.y)/2; ctx.quadraticCurveTo(last.x,last.y,mx,my); ctx.lineTo(p.x,p.y); ctx.stroke();
+    inkLen+=dist; last=p; }
+});
+['pointerup','pointercancel','pointerleave'].forEach(t=>cv.addEventListener(t,()=>{drawing=false;}));
+document.getElementById('sigClear').onclick=()=>{ ctx.clearRect(0,0,cv.width,cv.height); strokes=0; inkLen=0; ph.style.display='flex'; };
+function sigPNG(){ // 흰 배경 + 여백 잘라낸 PNG
+  const w=cv.width,h=cv.height, data=ctx.getImageData(0,0,w,h).data;
+  let x0=w,y0=h,x1=0,y1=0;
+  for(let y=0;y<h;y+=2) for(let x=0;x<w;x+=2){ if(data[(y*w+x)*4+3]>20){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; } }
+  const pad=12, sx=Math.max(0,x0-pad), sy=Math.max(0,y0-pad), sw=Math.min(w,x1+pad)-sx, sh=Math.min(h,y1+pad)-sy;
+  const scale=Math.min(1, 600/sw);
+  const o=document.createElement('canvas'); o.width=Math.round(sw*scale); o.height=Math.round(sh*scale);
+  const oc=o.getContext('2d'); oc.fillStyle='#fff'; oc.fillRect(0,0,o.width,o.height);
+  oc.drawImage(cv,sx,sy,sw,sh,0,0,o.width,o.height);
+  return o.toDataURL('image/png');
+}
+
+/* ===== 동의 ===== */
+const [c1,c2,c3,c4]=['c1','c2','c3','c4'].map(i=>document.getElementById(i));
+const all=document.getElementById('all'), ccs=[...document.querySelectorAll('.cc')];
+all.onchange=()=>ccs.forEach(c=>c.checked=all.checked);
+ccs.forEach(c=>c.onchange=()=>all.checked=ccs.every(x=>x.checked));
+
+/* ===== 제출 ===== */
+function mark(f,bad,msg){ const el=document.querySelector(`.field[data-f="${f}"]`); el.classList.toggle('bad',bad); if(msg) el.querySelector('.err').textContent=msg; return !bad; }
+document.getElementById('f').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const name=document.getElementById('name').value.trim();
+  const y=+by.value,m=+bm.value,d=+bd.value;
+  const ph=phone.value.replace(/\D/g,'');
+  const addr=document.getElementById('addr').value.trim(), addr2=document.getElementById('addr2').value.trim();
+  const email=document.getElementById('email').value.trim();
+  let ok=true;
+  ok=mark('name',name.length<2)&&ok;
+  if(!(y&&m&&d)) ok=mark('birth',true,'생년월일을 선택해 주세요.')&&ok;
+  else if(!age14(y,m,d)) ok=mark('birth',true,'만 14세 이상부터 가입하실 수 있습니다.')&&ok;
+  else mark('birth',false);
+  ok=mark('phone',!/^01[016789]\d{7,8}$/.test(ph))&&ok;
+  ok=mark('addr',addr.length<5)&&ok;
+  ok=mark('email',!!email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))&&ok;
+  ok=mark('consent',!(c1.checked&&c2.checked&&c3.checked))&&ok;
+  ok=mark('sig',strokes<1||inkLen<40,'서명을 해 주세요.')&&ok;
+  if(!ok){ document.querySelector('.field.bad').scrollIntoView({behavior:'smooth',block:'center'}); return; }
+
+  const btn=document.getElementById('submitBtn'); btn.disabled=true; btn.textContent='제출하는 중…';
+  const row={
+    name, birth:`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`,
+    phone: ph.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3'),
+    address: addr, address_detail: addr2||null, email: email||null,
+    interests: [...document.querySelectorAll('#interests input:checked')].map(i=>i.value),
+    consent_bylaws:true, consent_privacy:true, consent_third_party:true, consent_news:c4.checked,
+    consent_version: CONSENT_VERSION, signature: sigPNG()
+  };
+  let memberNo=null;
+  if(sb){
+    const {data,error}=await sb.rpc('join_member',{p:row});
+    if(error){
+      btn.disabled=false; btn.textContent='가입 신청하기';
+      if((error.message||'').includes('duplicate')) alert('이미 같은 휴대전화 번호로 가입되어 있습니다. 수정이 필요하시면 nedabah.way@gmail.com 으로 알려 주세요.');
+      else alert('제출하지 못했습니다. 잠시 뒤 다시 시도해 주세요.\n('+error.message+')');
+      return;
+    }
+    memberNo=data;
+  }
+  document.getElementById('f').style.display='none';
+  document.getElementById('doneName').textContent=name;
+  document.getElementById('doneNo').textContent= memberNo? `회원번호 ${String(memberNo).padStart(3,'0')}` : '미리보기 — 저장되지 않았습니다';
+  document.getElementById('done').style.display='block';
+  document.getElementById('done').scrollIntoView({behavior:'smooth',block:'center'});
+});
+document.getElementById('shareBtn').onclick=async e=>{
+  e.preventDefault();
+  const data={title:'네다바웨이 정회원 가입',text:'서귀포 교육 비영리단체 네다바웨이의 정회원으로 함께해 주세요.',url:location.href.split('#')[0]};
+  if(navigator.share){ try{await navigator.share(data);}catch(_){} } else { await navigator.clipboard.writeText(data.url); alert('주소를 복사했습니다.'); }
+};
+</script>
+</body>
+</html>

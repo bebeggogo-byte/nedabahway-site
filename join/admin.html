@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>네다바웨이 회원 관리</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{--bg:#F4EFE6;--paper:#FFFDF9;--ink:#1F1D1A;--sub:#5E5A53;--line:#DDD5C7;--cobalt:#1F4FB8;--soft:#E6ECF8;--warn:#A33A1F}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,-apple-system,sans-serif;font-size:16px;line-height:1.6;word-break:keep-all}
+  .wrap{max-width:1080px;margin:0 auto;padding:24px 20px 60px}
+  h1{font-size:22px;margin:0 0 4px}
+  .sub{color:var(--sub);font-size:14px}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px;margin-top:18px}
+  .login{max-width:420px;margin:80px auto}
+  input,select{font:inherit;padding:11px 13px;border:1px solid #CFC6B6;border-radius:9px;width:100%;background:#fff}
+  button{font:inherit;font-weight:700;border-radius:9px;padding:10px 16px;cursor:pointer;border:1px solid var(--cobalt);background:var(--cobalt);color:#fff}
+  button.ghost{background:#fff;color:var(--cobalt)}
+  button.danger{background:#fff;color:var(--warn);border-color:#E3B9AC;padding:5px 10px;font-size:13px}
+  .stats{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
+  .big{font-size:40px;font-weight:800;line-height:1.2}
+  .big b{color:var(--cobalt)}
+  .bar{height:12px;background:#ECE5D8;border-radius:10px;overflow:hidden;margin-top:10px}
+  .bar i{display:block;height:100%;background:var(--cobalt)}
+  .mini b{display:block;font-size:26px;color:var(--cobalt)}
+  .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .tools input{max-width:260px}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
+  th,td{border-bottom:1px solid var(--line);padding:9px 8px;vertical-align:middle}
+  th{text-align:center;background:#F7F3EC;font-weight:700;white-space:nowrap}
+  td.c{text-align:center}
+  td img{height:34px;max-width:120px;object-fit:contain}
+  .tag{display:inline-block;font-size:12px;background:var(--soft);color:var(--cobalt);border-radius:5px;padding:1px 6px;margin:1px}
+  .note{background:#FFF4E5;border:1px solid #F0D2A8;border-radius:10px;padding:10px 14px;font-size:14px;margin-top:14px}
+  .day{display:flex;align-items:flex-end;gap:3px;height:70px;margin-top:10px}
+  .day span{flex:1;background:var(--cobalt);border-radius:3px 3px 0 0;min-height:2px}
+  #print{display:none}
+  @media (max-width:700px){.stats{grid-template-columns:1fr}.hide-m{display:none}}
+
+  /* 인쇄용 회원명부 */
+  @media print{
+    @page{size:A4 landscape;margin:12mm}
+    body{background:#fff}
+    #app,#loginBox{display:none!important}
+    #print{display:block}
+    #print h2{text-align:center;font-size:20pt;letter-spacing:.5em;margin:0 0 6px}
+    #print .meta{text-align:right;font-size:10pt;margin-bottom:6px}
+    #print table{font-size:10pt;margin:0}
+    #print th,#print td{border:1px solid #777;padding:5px 6px}
+    #print th{background:#EDEDED}
+    #print td img{height:26px}
+    #print tr{page-break-inside:avoid}
+    #print thead{display:table-header-group}
+    #print .more{text-align:right;font-size:10.5pt;margin-top:6px}
+  }
+</style>
+</head>
+<body>
+
+<div class="login card" id="loginBox" style="display:none">
+  <h1>회원 관리</h1>
+  <p class="sub">관리자 메일로 로그인 링크를 보내 드립니다.</p>
+  <input type="email" id="em" value="nedabah.way@gmail.com" style="margin:10px 0">
+  <button id="sendLink" style="width:100%">로그인 링크 받기</button>
+  <p class="sub" id="loginMsg" style="margin-top:10px"></p>
+</div>
+
+<div class="wrap" id="app" style="display:none">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+    <div><h1>네다바웨이 정회원 현황</h1><div class="sub" id="asof"></div></div>
+    <button class="ghost" id="logout">로그아웃</button>
+  </div>
+  <div class="note" id="demoNote" style="display:none">미리보기 화면입니다. 예시 데이터로 보여 드립니다.</div>
+
+  <div class="stats" style="margin-top:18px">
+    <div class="card" style="margin:0">
+      <div class="sub">정회원 수 (목표 100명)</div>
+      <div class="big"><b id="n">0</b> / 100명</div>
+      <div class="bar"><i id="bar" style="width:0"></i></div>
+      <div class="sub" id="left" style="margin-top:8px"></div>
+    </div>
+    <div class="card mini" style="margin:0"><div class="sub">최근 7일 가입</div><b id="w7">0</b><div class="day" id="days"></div></div>
+    <div class="card mini" style="margin:0"><div class="sub">소식 수신 동의</div><b id="news">0</b><div class="sub" style="margin-top:6px">함께하고 싶은 일</div><div id="ints" style="margin-top:4px"></div></div>
+  </div>
+
+  <div class="card">
+    <div class="tools">
+      <input type="search" id="q" placeholder="이름·연락처로 찾기">
+      <button id="btnPrint">회원명부 인쇄 (서명 포함)</button>
+      <button class="ghost" id="btnCsv">엑셀용 CSV 내려받기</button>
+      <label class="sub" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="cut100" style="width:auto"> 인쇄할 때 100명까지만 쓰고 "외 ○○인" 표기</label>
+    </div>
+    <table>
+      <thead><tr><th>연번</th><th>성명</th><th>생년월일</th><th class="hide-m">주소</th><th>가입일자</th><th>연락처</th><th class="hide-m">서명</th><th></th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="print"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://quxhgkyuefmrdxzohlcx.supabase.co";      // index.html과 같은 값
+const SUPABASE_ANON_KEY = "sb_publishable_ulMUY1wKDUmCKaNoQX7XcQ_fqTRVPXB";
+const GOAL = 100;
+
+let sb=null, rows=[];
+try{ if(SUPABASE_URL && SUPABASE_ANON_KEY) sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY); }catch(e){}
+const $=id=>document.getElementById(id);
+const kst=d=>new Date(new Date(d).getTime()+9*3600e3).toISOString().slice(0,10).replace(/-/g,'.');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+async function start(){
+  if(!sb){ demo(); return; }
+  const {data:{session}} = await sb.auth.getSession();
+  if(!session){ $('loginBox').style.display='block'; return; }
+  const {data:ok} = await sb.rpc('is_admin');
+  if(!ok){ $('loginBox').style.display='block'; $('loginMsg').textContent='관리자로 등록된 메일이 아닙니다.'; await sb.auth.signOut(); return; }
+  await load();
+}
+$('sendLink').onclick=async()=>{
+  const {error}=await sb.auth.signInWithOtp({email:$('em').value.trim(),options:{emailRedirectTo:location.href.split('#')[0],shouldCreateUser:true}});
+  $('loginMsg').textContent = error? '보내지 못했습니다: '+error.message : '메일함에서 로그인 링크를 눌러 주세요.';
+};
+$('logout').onclick=async()=>{ if(sb) await sb.auth.signOut(); location.reload(); };
+
+async function load(){
+  const {data,error}=await sb.from('members').select('*').is('withdrawn_at',null).order('joined_at');
+  if(error){ alert('불러오지 못했습니다: '+error.message); return; }
+  rows=data; render();
+}
+
+function render(){
+  $('app').style.display='block';
+  $('asof').textContent='기준: '+new Date().toLocaleString('ko-KR');
+  const n=rows.length;
+  $('n').textContent=n; $('bar').style.width=Math.min(100,n/GOAL*100)+'%';
+  $('left').textContent= n>=GOAL? `목표를 넘었습니다 (+${n-GOAL}명). 등록 서류를 준비할 수 있습니다.` : `등록까지 ${GOAL-n}명 남았습니다.`;
+  const days=[...Array(7)].map((_,i)=>{const d=new Date(Date.now()-(6-i)*864e5);return kst(d);});
+  const per=days.map(d=>rows.filter(r=>kst(r.joined_at)===d).length);
+  $('w7').textContent=per.reduce((a,b)=>a+b,0);
+  const mx=Math.max(1,...per); $('days').innerHTML=per.map((v,i)=>`<span title="${days[i]}: ${v}명" style="height:${v/mx*100}%"></span>`).join('');
+  $('news').textContent=rows.filter(r=>r.consent_news).length+'명';
+  const cnt={}; rows.forEach(r=>(r.interests||[]).forEach(t=>cnt[t]=(cnt[t]||0)+1));
+  $('ints').innerHTML=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="tag">${esc(k)} ${v}</span>`).join('')||'<span class="sub">-</span>';
+  table();
+}
+function addr(r){return r.address+(r.address_detail?' '+r.address_detail:'');}
+function birth(r){return r.birth.replace(/-/g,'.');}
+function table(){
+  const q=$('q').value.trim();
+  const list=rows.map((r,i)=>({...r,no:i+1})).filter(r=>!q||r.name.includes(q)||r.phone.includes(q));
+  $('tb').innerHTML=list.map(r=>`<tr><td class="c">${r.no}</td><td class="c">${esc(r.name)}</td><td class="c">${birth(r)}</td><td class="hide-m">${esc(addr(r))}</td><td class="c">${kst(r.joined_at)}</td><td class="c">${esc(r.phone)}</td><td class="c hide-m"><img src="${r.signature}" alt="서명"></td><td class="c"><button class="danger" data-id="${r.id}" data-name="${esc(r.name)}">탈퇴</button></td></tr>`).join('');
+}
+$('q').oninput=table;
+$('tb').onclick=async e=>{
+  const b=e.target.closest('button.danger'); if(!b) return;
+  if(!confirm(`${b.dataset.name}님의 회원 정보를 완전히 삭제합니다. 되돌릴 수 없습니다. 진행할까요?`)) return;
+  if(sb){ const {error}=await sb.from('members').delete().eq('id',b.dataset.id); if(error){alert(error.message);return;} }
+  rows=rows.filter(r=>r.id!==b.dataset.id); render();
+};
+
+$('btnPrint').onclick=()=>{
+  const cut=$('cut100').checked && rows.length>GOAL;
+  const list=cut? rows.slice(0,GOAL):rows;
+  $('print').innerHTML=`<h2>회원명부</h2>
+  <div class="meta">단체명: 네다바웨이(NEDABAHWAY) &nbsp; 대표자: 김창환 &nbsp; 정회원 수: ${rows.length}명 &nbsp; 기준일: ${kst(new Date())}</div>
+  <table><thead><tr><th>연번</th><th>성명</th><th>생년월일</th><th>주소</th><th>가입일자</th><th>연락처</th><th>서명</th></tr></thead><tbody>
+  ${list.map((r,i)=>`<tr><td style="text-align:center">${i+1}</td><td style="text-align:center">${esc(r.name)}</td><td style="text-align:center">${birth(r)}</td><td>${esc(addr(r))}</td><td style="text-align:center">${kst(r.joined_at)}</td><td style="text-align:center">${esc(r.phone)}</td><td style="text-align:center"><img src="${r.signature}"></td></tr>`).join('')}
+  </tbody></table>${cut?`<div class="more">외 ${rows.length-GOAL}인</div>`:''}`;
+  setTimeout(()=>window.print(),300);
+};
+$('btnCsv').onclick=()=>{
+  const head=['연번','성명','생년월일','주소','가입일자','연락처','이메일','함께하고 싶은 일','소식 수신'];
+  const lines=[head,...rows.map((r,i)=>[i+1,r.name,birth(r),addr(r),kst(r.joined_at),r.phone,r.email||'',(r.interests||[]).join(' / '),r.consent_news?'동의':''])]
+    .map(a=>a.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','));
+  const blob=new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`네다바웨이_회원명부_${kst(new Date()).replace(/\./g,'')}.csv`; a.click();
+};
+
+function demo(){
+  $('demoNote').style.display='block';
+  const names=['김하늘','이서준','박지민','최유나','정도윤','강민서','조은우','윤서아','장현우','임지호','한예린','오승민'];
+  const sig=(()=>{const c=document.createElement('canvas');c.width=240;c.height=80;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,240,80);x.lineWidth=3;x.lineCap='round';x.beginPath();x.moveTo(20,55);for(let i=0;i<200;i+=8)x.lineTo(20+i,45-20*Math.sin(i/18));x.stroke();return c.toDataURL();})();
+  const ints=['교육·강의','코칭·상담','봉사활동','행정·기록','해외 교육 지원','총회 참석만'];
+  rows=names.map((nm,i)=>({id:'d'+i,name:nm,birth:`19${70+i*2}-0${1+i%9}-1${i%9}`,phone:`010-${2000+i*37}-${5000+i*11}`,address:'제주특별자치도 서귀포시 일주동로 9141',address_detail:'2층',joined_at:new Date(Date.now()-(i%8)*864e5).toISOString(),consent_news:i%3!==0,interests:[ints[i%6],ints[(i+2)%6]],signature:sig}));
+  render();
+}
+start();
+</script>
+</body>
+</html>
