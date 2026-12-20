@@ -43,6 +43,10 @@ textarea{min-height:120px}
 .check{display:flex;gap:10px;align-items:flex-start;font-weight:600}
 .check input{width:24px;height:24px;margin-top:2px;flex:none}
 .wait{text-align:center;padding:30px 8px}
+.res{text-align:left;margin-top:16px}.res h3{font-size:15px;margin:18px 0 6px;color:var(--co)}.res .kws{display:flex;gap:8px;flex-wrap:wrap}.res .kws span{background:var(--co);color:#fff;border-radius:10px;padding:8px 12px;font-weight:700}.res .kws span .ko{color:#dfe8ff}
+.res .sp{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;line-height:1.75;font-size:16px}.res ol.visa{padding-left:1.2em;font-size:14px;line-height:1.7}.res ol.visa li{margin:6px 0}
+.res .sp.tr{border-left:3px solid var(--co);color:#333}
+.radio.lvl{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}.radio.lvl label{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .wait .no{font-size:64px;font-weight:800;color:var(--co);line-height:1.1}
 .wait h2{font-size:24px;margin:14px 0 6px}
 .tr{display:block;font-size:22px;font-weight:700}
@@ -93,13 +97,15 @@ footer{text-align:center;color:var(--sub);font-size:12.5px;line-height:1.6;margi
    <textarea id="resTxt" placeholder="자기소개서 글을 붙여 넣으세요 / Paste your cover letter here"></textarea></details>
  </div>
  <div class="card">
+  <h2>과정<span class="en">Your program</span></h2>
+  <div class="radio lvl"><label><input type="radio" name="lvl" value="ug"> 학부 · Undergraduate</label><label><input type="radio" name="lvl" value="grad"> 대학원 · Graduate</label></div>
   <h2>개인정보 수집·이용 동의<span class="en">Consent to use your information</span></h2>
   <div class="consent">
    <ul>
     <li>수집 항목: 번호, 이름, 지원 분야·목표 또는 희망 분야·전공, 편한 언어, 올린 자기소개서·이력서<br><span class="hint">What: number, name, job goal or field and major, language, and the files you add</span></li>
     <li>이용 목적: 2026 제주대학교 외국인 채용 박람회 현장 취업 컨설팅<br><span class="hint">Why: job consulting at this fair only</span></li>
     <li>처리: 네다바웨이 대표가 상담하며 확인하고, 글 분석에 Claude(Anthropic의 인공지능)를 씁니다.<br><span class="hint">How: the consultant reads it, and Claude (an AI by Anthropic) helps analyze your writing</span></li>
-    <li>보관: 박람회가 끝나면 모두 지웁니다. 다른 곳에 주지 않습니다.<br><span class="hint">Kept until the fair ends, then deleted. Not shared with anyone else.</span></li>
+    <li>보관: 상담이 끝나면 결과(키워드·1분 자기소개)를 이 화면에 보여 드립니다. 모든 정보는 24시간 안에 지우고, 다른 곳에 주지 않습니다.<br><span class="hint">After the consultation, your result (keywords and 1-minute self-introduction) appears on this screen. Everything is deleted within 24 hours and not shared with anyone else.</span></li>
     <li>동의하지 않아도 부스에서 직접 상담받을 수 있습니다.<br><span class="hint">If you do not agree, you can still talk with us at the booth.</span></li>
    </ul>
   </div>
@@ -109,6 +115,7 @@ footer{text-align:center;color:var(--sub);font-size:12.5px;line-height:1.6;margi
  <p class="status" id="stI" aria-live="polite"></p>
 </section>
 
+<section id="lvlBox" hidden></section>
 <section id="waitBox" hidden>
  <div class="card wait">
   <div class="no" id="wNo"></div>
@@ -244,7 +251,7 @@ async function submit(){
  if(!nm){st.innerHTML='<span class="err">이름을 써 주세요. / Please write your name.</span>';$('#nm').focus();return}
  if(!$('#agree').checked){st.innerHTML='<span class="err">개인정보 수집·이용에 동의해 주세요. / Please check “I agree”.</span>';return}
  const lv=$('#lang').value,lang=lv==='other'?$('#langOther').value.trim():lv;
- const p={no:$('#no').value.trim(),name:nm,goal:goalYes()?'yes':'no',field:$('#field').value.trim(),org:$('#org').value.trim(),hope:$('#hope').value.trim(),major:$('#major').value.trim(),lang,res_txt:$('#resTxt').value.trim(),consent:true,file_count:iImgs.length};
+ const p={no:$('#no').value.trim(),name:nm,goal:goalYes()?'yes':'no',field:$('#field').value.trim(),org:$('#org').value.trim(),hope:$('#hope').value.trim(),major:$('#major').value.trim(),level:(document.querySelector('input[name=lvl]:checked')||{}).value||'',lang,res_txt:$('#resTxt').value.trim(),consent:true,file_count:iImgs.length};
  $('#submit').disabled=true;st.textContent='보내는 중입니다… / Sending…';
  try{
   let r=null;for(let t=0;t<3&&!r;t++){try{r=await rpc('booth_submit',{p})}catch(e){if(e.status&&e.status<500&&!/busy/.test(e.message))throw e;await sleep(1500*(t+1))}}
@@ -264,13 +271,25 @@ function render(s){
  if(!ph.stage||ph.stage==='wait')h=`<h2>접수되었습니다</h2><p>잠시 기다려 주세요. 차례가 되면 부르겠습니다.<br><span class="hint">Submitted. Please wait. We will call you.</span></p>`;
  else{h=`<h2>${two(ph.title)}</h2>`+(ph.msg?`<p class="msg">${two(ph.msg)}</p>`:'');
   if(Array.isArray(ph.steps)&&ph.steps.length)h+=`<ol class="steps">${ph.steps.map((x,i)=>`<li class="${i===ph.now?'on':i<ph.now?'done':''}">${i+1}. ${two(x)}</li>`).join('')}</ol>`}
+ if(ph.card)h+=cardHTML(ph.card);
  $('#wBody').innerHTML=h;
 }
+function cardHTML(c){const L=c.labels||{};let h='<div class="res">';
+ if((c.kw||[]).length)h+=`<h3>${two(L.kw)}</h3><div class="kws">${c.kw.map(k=>`<span>${two(k)}</span>`).join('')}</div>`;
+ if(c.first&&c.first[0])h+=`<h3>${two(L.first)}</h3><p class="sp">${two(c.first)}</p>`;
+ if(c.corp&&c.corp[0])h+=`<h3>${two(L.corp)}${c.corpName?' · '+esc(c.corpName):''}</h3><p class="sp">${two(c.corp)}</p>`;
+ if(c.why&&c.why[0])h+=`<h3>${two(L.why)}</h3><p class="sp">${two(c.why)}</p>`;
+ if(c.speech&&c.speech[0])h+=`<h3>${two(L.speech)}</h3><p class="sp">${esc(c.speech[0])}</p>`+(c.speech[1]?`<p class="sp tr" dir="auto">${esc(c.speech[1])}</p>`:'');
+ if(c.visa&&c.visa.h)h+=`<h3>${two(c.visa.h)}</h3><ol class="visa">${(c.visa.items||[]).map(x=>`<li>${two(x)}</li>`).join('')}</ol><p class="hint">${two(c.visa.note)}</p>`;
+ h+=`<p class="hint" style="margin-top:14px">이 화면을 캡처해 두세요. 24시간 뒤 지워집니다.<br>Take a screenshot. This page is deleted after 24 hours.</p></div>`;return h}
 let poll=null;
 async function tick(){if(!TOK)return;try{const s=await rpc('booth_status',{p_token:TOK});if(!s){return}render(s)}catch(e){}}
 function showWait(){$('#form').hidden=true;$('#waitBox').hidden=false;render(null);scrollTo(0,0);clearInterval(poll);tick();poll=setInterval(tick,3000)}
 $('#newBtn').addEventListener('click',()=>{if(!confirm('처음부터 다시 접수할까요? / Start a new check-in?'))return;clearInterval(poll);TOK='';NO='';pending=[];localStorage.removeItem('booth_tok');localStorage.removeItem('booth_no');iImgs=[];thumbs();['#no','#nm','#field','#org','#hope','#major','#resTxt','#langOther'].forEach(k=>$(k).value='');$('#agree').checked=false;$('#stF').textContent='';$('#stI').textContent='';$('#waitBox').hidden=true;$('#form').hidden=false;scrollTo(0,0)});
-if(TOK)showWait();
+{const rq=new URLSearchParams(location.search).get('r');
+ if(rq&&/^[0-9a-f-]{36}$/i.test(rq)){$('#form').hidden=true;$('#newBtn').hidden=true;$('#waitBox').hidden=false;$('#wNo').textContent='';$('#wBody').innerHTML='<p>불러오는 중입니다… / Loading…</p>';
+  (async function load(n){try{const s=await rpc('booth_status',{p_token:rq});if(!s){$('#wBody').innerHTML='<p>결과가 없거나 24시간이 지나 지워졌습니다.<br><span class="hint">This result is not available or was deleted after 24 hours.</span></p>';return}render(s)}catch(e){if(n<4)setTimeout(()=>load(n+1),3000);else $('#wBody').innerHTML='<p>연결이 느립니다. 잠시 뒤 다시 열어 주세요.<br><span class="hint">Slow connection. Please open it again later.</span></p>'}})(0);
+ }else if(TOK)showWait();}
 </script>
 </body>
 </html>
