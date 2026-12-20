@@ -94,6 +94,8 @@ footer.pf img{display:block;width:100%;height:auto;border-radius:10px;border:1px
  <div class="card">
   <h2>나에 대해<span class="en">About you</span></h2>
   <label for="nm">이름 (필수)<span class="en">Name (required)</span></label><input type="text" id="nm" autocomplete="name">
+  <label for="nat">국적<span class="en">Nationality</span></label><select id="nat"><option value="">고르세요 · Choose</option><option value="중국">중국 · China · 中国</option><option value="베트남">베트남 · Việt Nam</option><option value="파키스탄">파키스탄 · Pakistan</option><option value="몽골">몽골 · Монгол</option><option value="스리랑카">스리랑카 · Sri Lanka</option><option value="인도">인도 · India</option><option value="일본">일본 · 日本</option><option value="미얀마">미얀마 · Myanmar</option><option value="방글라데시">방글라데시 · Bangladesh</option><option value="우즈베키스탄">우즈베키스탄 · Oʻzbekiston</option><option value="네팔">네팔 · Nepal</option><option value="인도네시아">인도네시아 · Indonesia</option><option value="카자흐스탄">카자흐스탄 · Қазақстан</option><option value="other">기타 · Other</option></select>
+  <input type="text" id="natOther" placeholder="국적 / Your nationality" hidden style="margin-top:8px">
   <label>과정<span class="en">Your program</span></label>
   <div class="radio lvl"><label><input type="radio" name="lvl" value="ug"> 대학생(학부) · Undergraduate</label><label><input type="radio" name="lvl" value="grad"> 대학원생 · Graduate</label></div>
   <label for="major">학과<span class="en">Department / Major</span></label><input type="text" id="major" placeholder="예: 관광경영학과 / Tourism Management">
@@ -128,7 +130,7 @@ footer.pf img{display:block;width:100%;height:auto;border-radius:10px;border:1px
   <h2>개인정보 수집·이용 동의<span class="en">Consent to use your information</span></h2>
   <div class="consent">
    <ul>
-    <li>수집 항목: 이름, 과정·학과, 지원 분야·목표 또는 희망 분야, 편한 언어, 올린 자기소개서·이력서<br><span class="hint">What: name, program and major, job goal or fields, language, and the files you add</span></li>
+    <li>수집 항목: 이름, 국적, 과정·학과, 지원 분야·목표 또는 희망 분야, 편한 언어, 올린 자기소개서·이력서<br><span class="hint">What: name, nationality, program and major, job goal or fields, language, and the files you add</span></li>
     <li>이용 목적: 2026 제주대학교 외국인 채용 박람회 현장 취업 컨설팅<br><span class="hint">Why: job consulting at this fair only</span></li>
     <li>처리: 네다바웨이 대표가 상담하며 확인하고, 글 분석에 Claude(Anthropic의 인공지능)를 씁니다.<br><span class="hint">How: the consultant reads it, and Claude (an AI by Anthropic) helps analyze your writing</span></li>
     <li>보관: 상담이 끝나면 결과(키워드·1분 자기소개)를 이 화면에 보여 드립니다. 모든 정보는 24시간 안에 지우고, 다른 곳에 주지 않습니다.<br><span class="hint">After the consultation, your result (keywords and 1-minute self-introduction) appears on this screen. Everything is deleted within 24 hours and not shared with anyone else.</span></li>
@@ -277,7 +279,8 @@ async function submit(){
  if(!nm){st.innerHTML='<span class="err">이름을 써 주세요. / Please write your name.</span>';$('#nm').focus();return}
  if(!$('#agree').checked){st.innerHTML='<span class="err">개인정보 수집·이용에 동의해 주세요. / Please check “I agree”.</span>';return}
  const lv=$('#lang').value,lang=lv==='other'?$('#langOther').value.trim():lv;
- const p={no:'',name:nm,goal:goalYes()?'yes':'no',field:$('#field').value.trim(),org:$('#org').value.trim(),hope:[$('#hope').value.trim()&&`희망 분야·전공 외 진로: ${$('#hope').value.trim()}`,$('#intr').value.trim()&&`전공 중 관심 분야: ${$('#intr').value.trim()}`].filter(Boolean).join(' / '),major:$('#major').value.trim(),level:(document.querySelector('input[name=lvl]:checked')||{}).value||'',lang,res_txt:$('#resTxt').value.trim(),consent:true,file_count:iImgs.length};
+ const nv=$('#nat').value,nat=nv==='other'?$('#natOther').value.trim():nv;
+ const p={no:nat.slice(0,20),name:nm,goal:goalYes()?'yes':'no',field:$('#field').value.trim(),org:$('#org').value.trim(),hope:[$('#hope').value.trim()&&`희망 분야·전공 외 진로: ${$('#hope').value.trim()}`,$('#intr').value.trim()&&`전공 중 관심 분야: ${$('#intr').value.trim()}`].filter(Boolean).join(' / '),major:$('#major').value.trim(),level:(document.querySelector('input[name=lvl]:checked')||{}).value||'',lang,res_txt:$('#resTxt').value.trim(),consent:true,file_count:iImgs.length};
  $('#submit').disabled=true;st.textContent='보내는 중입니다… / Sending…';
  try{
   let r=null;for(let t=0;t<3&&!r;t++){try{r=await rpc('booth_submit',{p})}catch(e){if(e.status&&e.status<500&&!/busy/.test(e.message))throw e;await sleep(1500*(t+1))}}
@@ -289,10 +292,11 @@ async function submit(){
  finally{$('#submit').disabled=false}
 }
 $('#submit').addEventListener('click',submit);
+$('#nat').addEventListener('change',()=>{$('#natOther').hidden=$('#nat').value!=='other'});
 const two=x=>{if(!x)return '';const ko=x[0]||'',tr=x[1]||'';return tr&&tr!==ko?`<span class="tr" dir="auto">${esc(tr)}</span><span class="ko">(${esc(ko)})</span>`:`<span class="tr">${esc(ko)}</span>`};
 function render(s){
  const ph=(s&&s.phone)||{};
- $('#wNo').textContent=NO||(s&&s.no)||'';
+ $('#wNo').textContent=NO||'';
  let h='';
  if(!ph.stage||ph.stage==='wait')h=`<h2>접수되었습니다</h2><p>잠시 기다려 주세요. 차례가 되면 부르겠습니다.<br><span class="hint">Submitted. Please wait. We will call you.</span></p>`;
  else{h=`<h2>${two(ph.title)}</h2>`+(ph.msg?`<p class="msg">${two(ph.msg)}</p>`:'');
@@ -311,7 +315,7 @@ function cardHTML(c){const L=c.labels||{};let h='<div class="res">';
 let poll=null;
 async function tick(){if(!TOK)return;try{const s=await rpc('booth_status',{p_token:TOK});if(!s){return}render(s)}catch(e){}}
 function showWait(){$('#home').hidden=true;$('#top').hidden=false;$('#form').hidden=true;$('#waitBox').hidden=false;render(null);scrollTo(0,0);clearInterval(poll);tick();poll=setInterval(tick,3000)}
-$('#newBtn').addEventListener('click',()=>{if(!confirm('처음부터 다시 접수할까요? / Start a new check-in?'))return;clearInterval(poll);TOK='';NO='';pending=[];localStorage.removeItem('booth_tok');localStorage.removeItem('booth_no');iImgs=[];thumbs();['#nm','#field','#org','#hope','#intr','#major','#resTxt','#langOther'].forEach(k=>$(k).value='');document.querySelectorAll('input[name=lvl]').forEach(r=>r.checked=false);$('#agree').checked=false;$('#stF').textContent='';$('#stI').textContent='';$('#waitBox').hidden=true;$('#form').hidden=false;scrollTo(0,0)});
+$('#newBtn').addEventListener('click',()=>{if(!confirm('처음부터 다시 접수할까요? / Start a new check-in?'))return;clearInterval(poll);TOK='';NO='';pending=[];localStorage.removeItem('booth_tok');localStorage.removeItem('booth_no');iImgs=[];thumbs();['#nm','#field','#org','#hope','#intr','#major','#resTxt','#langOther','#natOther'].forEach(k=>$(k).value='');$('#nat').value='';$('#natOther').hidden=true;document.querySelectorAll('input[name=lvl]').forEach(r=>r.checked=false);$('#agree').checked=false;$('#stF').textContent='';$('#stI').textContent='';$('#waitBox').hidden=true;$('#form').hidden=false;scrollTo(0,0)});
 {const rq=new URLSearchParams(location.search).get('r');
  if(rq&&/^[0-9a-f-]{36}$/i.test(rq)){$('#home').hidden=true;$('#top').hidden=false;$('#form').hidden=true;$('#newBtn').hidden=true;$('#waitBox').hidden=false;$('#wNo').textContent='';$('#wBody').innerHTML='<p>불러오는 중입니다… / Loading…</p>';
   (async function load(n){try{const s=await rpc('booth_status',{p_token:rq});if(!s){$('#wBody').innerHTML='<p>결과가 없거나 24시간이 지나 지워졌습니다.<br><span class="hint">This result is not available or was deleted after 24 hours.</span></p>';return}render(s)}catch(e){if(n<4)setTimeout(()=>load(n+1),3000);else $('#wBody').innerHTML='<p>연결이 느립니다. 잠시 뒤 다시 열어 주세요.<br><span class="hint">Slow connection. Please open it again later.</span></p>'}})(0);
