@@ -44,7 +44,8 @@ textarea{min-height:120px}
 .check input{width:24px;height:24px;margin-top:2px;flex:none}
 .wait{text-align:center;padding:30px 8px}
 .res{text-align:left;margin-top:16px}.res h3{font-size:15px;margin:18px 0 6px;color:var(--co)}.res .kws{display:flex;gap:8px;flex-wrap:wrap}.res .kws span{background:var(--co);color:#fff;border-radius:10px;padding:8px 12px;font-weight:700}.res .kws span .ko{color:#dfe8ff}
-.res .sp{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;line-height:1.75;font-size:16px}.res .sp.tr{border-left:3px solid var(--co);color:#333}
+.res .sp{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;line-height:1.75;font-size:16px}.res ol.visa{padding-left:1.2em;font-size:14px;line-height:1.7}.res ol.visa li{margin:6px 0}
+.res .sp.tr{border-left:3px solid var(--co);color:#333}
 .radio.lvl{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}.radio.lvl label{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .wait .no{font-size:64px;font-weight:800;color:var(--co);line-height:1.1}
 .wait h2{font-size:24px;margin:14px 0 6px}
@@ -279,6 +280,7 @@ function cardHTML(c){const L=c.labels||{};let h='<div class="res">';
  if(c.corp&&c.corp[0])h+=`<h3>${two(L.corp)}${c.corpName?' · '+esc(c.corpName):''}</h3><p class="sp">${two(c.corp)}</p>`;
  if(c.why&&c.why[0])h+=`<h3>${two(L.why)}</h3><p class="sp">${two(c.why)}</p>`;
  if(c.speech&&c.speech[0])h+=`<h3>${two(L.speech)}</h3><p class="sp">${esc(c.speech[0])}</p>`+(c.speech[1]?`<p class="sp tr" dir="auto">${esc(c.speech[1])}</p>`:'');
+ if(c.visa&&c.visa.h)h+=`<h3>${two(c.visa.h)}</h3><ol class="visa">${(c.visa.items||[]).map(x=>`<li>${two(x)}</li>`).join('')}</ol><p class="hint">${two(c.visa.note)}</p>`;
  h+=`<p class="hint" style="margin-top:14px">이 화면을 캡처해 두세요. 24시간 뒤 지워집니다.<br>Take a screenshot. This page is deleted after 24 hours.</p></div>`;return h}
 let poll=null;
 async function tick(){if(!TOK)return;try{const s=await rpc('booth_status',{p_token:TOK});if(!s){return}render(s)}catch(e){}}
