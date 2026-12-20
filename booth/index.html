@@ -276,6 +276,7 @@ function render(s){
 function cardHTML(c){const L=c.labels||{};let h='<div class="res">';
  if((c.kw||[]).length)h+=`<h3>${two(L.kw)}</h3><div class="kws">${c.kw.map(k=>`<span>${two(k)}</span>`).join('')}</div>`;
  if(c.first&&c.first[0])h+=`<h3>${two(L.first)}</h3><p class="sp">${two(c.first)}</p>`;
+ if(c.corp&&c.corp[0])h+=`<h3>${two(L.corp)}${c.corpName?' · '+esc(c.corpName):''}</h3><p class="sp">${two(c.corp)}</p>`;
  if(c.why&&c.why[0])h+=`<h3>${two(L.why)}</h3><p class="sp">${two(c.why)}</p>`;
  if(c.speech&&c.speech[0])h+=`<h3>${two(L.speech)}</h3><p class="sp">${esc(c.speech[0])}</p>`+(c.speech[1]?`<p class="sp tr" dir="auto">${esc(c.speech[1])}</p>`:'');
  h+=`<p class="hint" style="margin-top:14px">이 화면을 캡처해 두세요. 24시간 뒤 지워집니다.<br>Take a screenshot. This page is deleted after 24 hours.</p></div>`;return h}
