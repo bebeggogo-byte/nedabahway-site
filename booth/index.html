@@ -46,6 +46,7 @@ textarea{min-height:120px}
 .res{text-align:left;margin-top:16px}.res h3{font-size:15px;margin:18px 0 6px;color:var(--co)}.res .kws{display:flex;gap:8px;flex-wrap:wrap}.res .kws span{background:var(--co);color:#fff;border-radius:10px;padding:8px 12px;font-weight:700}.res .kws span .ko{color:#dfe8ff}
 .res .sp{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;line-height:1.75;font-size:16px}.res ol.visa{padding-left:1.2em;font-size:14px;line-height:1.7}.res ol.visa li{margin:6px 0}
 .res .sp.tr{border-left:3px solid var(--co);color:#333}
+#wNo{font-size:clamp(30px,9vw,52px);line-height:1.2;word-break:keep-all}
 .radio.lvl{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}.radio.lvl label{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .wait .no{font-size:64px;font-weight:800;color:var(--co);line-height:1.1}
 .wait h2{font-size:24px;margin:14px 0 6px}
@@ -84,7 +85,7 @@ footer.pf img{display:block;width:100%;height:auto;border-radius:10px;border:1px
  <p class="hs">1:1 상담 약 15분 · About 15 minutes, one-on-one</p>
  <ol class="hsteps">
   <li><b>1</b><span>내 정보와 자소서 넣기<small>Add your info and cover letter</small></span></li>
-  <li><b>2</b><span>번호 받고 기다리기<small>Get your number and wait</small></span></li>
+  <li><b>2</b><span>제출하고 기다리기<small>Submit and wait</small></span></li>
   <li><b>3</b><span>결과를 휴대폰으로 받기<small>Get your result on your phone</small></span></li>
  </ol>
  <button class="btn wide hgo" id="goBtn">접수 시작하기<small>Start check-in</small></button>
@@ -92,8 +93,10 @@ footer.pf img{display:block;width:100%;height:auto;border-radius:10px;border:1px
 <section id="form" hidden>
  <div class="card">
   <h2>나에 대해<span class="en">About you</span></h2>
-  <label for="no">번호<span class="en">Number (on your ticket, if you have one)</span></label><input type="text" id="no" inputmode="numeric" autocomplete="off" placeholder="예: 7">
   <label for="nm">이름 (필수)<span class="en">Name (required)</span></label><input type="text" id="nm" autocomplete="name">
+  <label>과정<span class="en">Your program</span></label>
+  <div class="radio lvl"><label><input type="radio" name="lvl" value="ug"> 대학생(학부) · Undergraduate</label><label><input type="radio" name="lvl" value="grad"> 대학원생 · Graduate</label></div>
+  <label for="major">학과<span class="en">Department / Major</span></label><input type="text" id="major" placeholder="예: 관광경영학과 / Tourism Management">
   <label for="lang">편한 언어<span class="en">Your language</span></label>
   <select id="lang"><option value="">한국어만</option><option value="영어(English)">English (영어)</option><option value="중국어 간체(简体中文)">简体中文 (중국어 간체)</option><option value="중국어 번체(繁體中文)">繁體中文 (중국어 번체)</option><option value="일본어(日本語)">日本語 (일본어)</option><option value="베트남어(Tiếng Việt)">Tiếng Việt (베트남어)</option><option value="몽골어(Монгол хэл)">Монгол хэл (몽골어)</option><option value="우즈베크어(Oʻzbekcha)">Oʻzbekcha (우즈베크어)</option><option value="카자흐어(Қазақ тілі)">Қазақ тілі (카자흐어)</option><option value="키르기스어(Кыргызча)">Кыргызча (키르기스어)</option><option value="러시아어(Русский)">Русский (러시아어)</option><option value="인도네시아어(Bahasa Indonesia)">Bahasa Indonesia (인도네시아어)</option><option value="말레이어(Bahasa Melayu)">Bahasa Melayu (말레이어)</option><option value="태국어(ภาษาไทย)">ภาษาไทย (태국어)</option><option value="미얀마어(မြန်မာဘာသာ)">မြန်မာဘာသာ (미얀마어)</option><option value="크메르어(ភាសាខ្មែរ)">ភាសាខ្មែរ (캄보디아 크메르어)</option><option value="라오어(ພາສາລາວ)">ພາສາລາວ (라오어)</option><option value="필리핀어(Filipino)">Filipino (필리핀어)</option><option value="네팔어(नेपाली)">नेपाली (네팔어)</option><option value="힌디어(हिन्दी)">हिन्दी (힌디어)</option><option value="벵골어(বাংলা)">বাংলা (벵골어)</option><option value="우르두어(اردو)">اردو (우르두어)</option><option value="싱할라어(සිංහල)">සිංහල (스리랑카 싱할라어)</option><option value="아랍어(العربية)">العربية (아랍어)</option><option value="페르시아어(فارسی)">فارسی (페르시아어)</option><option value="튀르키예어(Türkçe)">Türkçe (튀르키예어)</option><option value="프랑스어(Français)">Français (프랑스어)</option><option value="스페인어(Español)">Español (스페인어)</option><option value="독일어(Deutsch)">Deutsch (독일어)</option><option value="포르투갈어(Português)">Português (포르투갈어)</option><option value="other">기타 (직접 입력)</option></select>
   <input type="text" id="langOther" placeholder="언어 이름 / Language" hidden style="margin-top:8px">
@@ -104,8 +107,9 @@ footer.pf img{display:block;width:100%;height:auto;border-radius:10px;border:1px
    <label for="org">기업이나 기관<span class="en">Company or organization</span></label><input type="text" id="org" placeholder="예: OO호텔 / OO Hotel">
   </div>
   <div id="goalNo" hidden>
-   <label for="hope">희망 분야<span class="en">Field you are interested in</span></label><input type="text" id="hope" placeholder="예: 관광, 무역, IT / Tourism, trade, IT">
-   <label for="major">전공<span class="en">Major</span></label><input type="text" id="major" placeholder="예: 경영학과 / Business">
+   <p class="hint" style="margin:6px 0 0">쓸 수 있는 칸만 쓰세요. 비워 두어도 됩니다.<br>Fill in only what you can. You may leave these blank.</p>
+   <label for="hope">희망 분야 및 전공 외 진로<span class="en">Fields you want, including jobs outside your major</span></label><input type="text" id="hope" placeholder="예: 무역, 통역 / Trade, interpreting">
+   <label for="intr">전공 중 관심 분야<span class="en">Area you like within your major</span></label><input type="text" id="intr" placeholder="예: 호텔 서비스 / Hotel service">
   </div>
  </div>
  <div class="card">
@@ -121,12 +125,10 @@ footer.pf img{display:block;width:100%;height:auto;border-radius:10px;border:1px
    <textarea id="resTxt" placeholder="자기소개서 글을 붙여 넣으세요 / Paste your cover letter here"></textarea></details>
  </div>
  <div class="card">
-  <h2>과정<span class="en">Your program</span></h2>
-  <div class="radio lvl"><label><input type="radio" name="lvl" value="ug"> 학부 · Undergraduate</label><label><input type="radio" name="lvl" value="grad"> 대학원 · Graduate</label></div>
   <h2>개인정보 수집·이용 동의<span class="en">Consent to use your information</span></h2>
   <div class="consent">
    <ul>
-    <li>수집 항목: 번호, 이름, 지원 분야·목표 또는 희망 분야·전공, 편한 언어, 올린 자기소개서·이력서<br><span class="hint">What: number, name, job goal or field and major, language, and the files you add</span></li>
+    <li>수집 항목: 이름, 과정·학과, 지원 분야·목표 또는 희망 분야, 편한 언어, 올린 자기소개서·이력서<br><span class="hint">What: name, program and major, job goal or fields, language, and the files you add</span></li>
     <li>이용 목적: 2026 제주대학교 외국인 채용 박람회 현장 취업 컨설팅<br><span class="hint">Why: job consulting at this fair only</span></li>
     <li>처리: 네다바웨이 대표가 상담하며 확인하고, 글 분석에 Claude(Anthropic의 인공지능)를 씁니다.<br><span class="hint">How: the consultant reads it, and Claude (an AI by Anthropic) helps analyze your writing</span></li>
     <li>보관: 상담이 끝나면 결과(키워드·1분 자기소개)를 이 화면에 보여 드립니다. 모든 정보는 24시간 안에 지우고, 다른 곳에 주지 않습니다.<br><span class="hint">After the consultation, your result (keywords and 1-minute self-introduction) appears on this screen. Everything is deleted within 24 hours and not shared with anyone else.</span></li>
@@ -275,12 +277,12 @@ async function submit(){
  if(!nm){st.innerHTML='<span class="err">이름을 써 주세요. / Please write your name.</span>';$('#nm').focus();return}
  if(!$('#agree').checked){st.innerHTML='<span class="err">개인정보 수집·이용에 동의해 주세요. / Please check “I agree”.</span>';return}
  const lv=$('#lang').value,lang=lv==='other'?$('#langOther').value.trim():lv;
- const p={no:$('#no').value.trim(),name:nm,goal:goalYes()?'yes':'no',field:$('#field').value.trim(),org:$('#org').value.trim(),hope:$('#hope').value.trim(),major:$('#major').value.trim(),level:(document.querySelector('input[name=lvl]:checked')||{}).value||'',lang,res_txt:$('#resTxt').value.trim(),consent:true,file_count:iImgs.length};
+ const p={no:'',name:nm,goal:goalYes()?'yes':'no',field:$('#field').value.trim(),org:$('#org').value.trim(),hope:[$('#hope').value.trim()&&`희망 분야·전공 외 진로: ${$('#hope').value.trim()}`,$('#intr').value.trim()&&`전공 중 관심 분야: ${$('#intr').value.trim()}`].filter(Boolean).join(' / '),major:$('#major').value.trim(),level:(document.querySelector('input[name=lvl]:checked')||{}).value||'',lang,res_txt:$('#resTxt').value.trim(),consent:true,file_count:iImgs.length};
  $('#submit').disabled=true;st.textContent='보내는 중입니다… / Sending…';
  try{
   let r=null;for(let t=0;t<3&&!r;t++){try{r=await rpc('booth_submit',{p})}catch(e){if(e.status&&e.status<500&&!/busy/.test(e.message))throw e;await sleep(1500*(t+1))}}
   if(!r||!r.token)throw new Error('no token');
-  TOK=r.token;NO=p.no;localStorage.setItem('booth_tok',TOK);localStorage.setItem('booth_no',NO);
+  TOK=r.token;NO=nm;localStorage.setItem('booth_tok',TOK);localStorage.setItem('booth_no',NO);
   pending=iImgs.map((m,i)=>({seq:i,b:m.b,name:m.name}));
   showWait();await sendFiles();
  }catch(e){st.innerHTML='<span class="err">보내지 못했습니다. 인터넷 연결을 확인하고 한 번 더 눌러 주세요. / Could not send. Check the internet and try again.</span>'}
@@ -309,7 +311,7 @@ function cardHTML(c){const L=c.labels||{};let h='<div class="res">';
 let poll=null;
 async function tick(){if(!TOK)return;try{const s=await rpc('booth_status',{p_token:TOK});if(!s){return}render(s)}catch(e){}}
 function showWait(){$('#home').hidden=true;$('#top').hidden=false;$('#form').hidden=true;$('#waitBox').hidden=false;render(null);scrollTo(0,0);clearInterval(poll);tick();poll=setInterval(tick,3000)}
-$('#newBtn').addEventListener('click',()=>{if(!confirm('처음부터 다시 접수할까요? / Start a new check-in?'))return;clearInterval(poll);TOK='';NO='';pending=[];localStorage.removeItem('booth_tok');localStorage.removeItem('booth_no');iImgs=[];thumbs();['#no','#nm','#field','#org','#hope','#major','#resTxt','#langOther'].forEach(k=>$(k).value='');$('#agree').checked=false;$('#stF').textContent='';$('#stI').textContent='';$('#waitBox').hidden=true;$('#form').hidden=false;scrollTo(0,0)});
+$('#newBtn').addEventListener('click',()=>{if(!confirm('처음부터 다시 접수할까요? / Start a new check-in?'))return;clearInterval(poll);TOK='';NO='';pending=[];localStorage.removeItem('booth_tok');localStorage.removeItem('booth_no');iImgs=[];thumbs();['#nm','#field','#org','#hope','#intr','#major','#resTxt','#langOther'].forEach(k=>$(k).value='');document.querySelectorAll('input[name=lvl]').forEach(r=>r.checked=false);$('#agree').checked=false;$('#stF').textContent='';$('#stI').textContent='';$('#waitBox').hidden=true;$('#form').hidden=false;scrollTo(0,0)});
 {const rq=new URLSearchParams(location.search).get('r');
  if(rq&&/^[0-9a-f-]{36}$/i.test(rq)){$('#home').hidden=true;$('#top').hidden=false;$('#form').hidden=true;$('#newBtn').hidden=true;$('#waitBox').hidden=false;$('#wNo').textContent='';$('#wBody').innerHTML='<p>불러오는 중입니다… / Loading…</p>';
   (async function load(n){try{const s=await rpc('booth_status',{p_token:rq});if(!s){$('#wBody').innerHTML='<p>결과가 없거나 24시간이 지나 지워졌습니다.<br><span class="hint">This result is not available or was deleted after 24 hours.</span></p>';return}render(s)}catch(e){if(n<4)setTimeout(()=>load(n+1),3000);else $('#wBody').innerHTML='<p>연결이 느립니다. 잠시 뒤 다시 열어 주세요.<br><span class="hint">Slow connection. Please open it again later.</span></p>'}})(0);
