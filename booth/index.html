@@ -58,15 +58,38 @@ textarea{min-height:120px}
 .steps li.on .ko{color:#dfe8ff}
 .steps li.done{opacity:.55}
 .small{background:none;border:0;color:var(--sub);text-decoration:underline;font:inherit;font-size:14px;margin-top:30px;cursor:pointer}
+#home{text-align:center;padding:28px 0 8px}
+.hk{margin:0;color:var(--sub);font-size:13px;letter-spacing:.06em}
+.hh{font-size:44px;line-height:1.15;margin:14px 0 6px;font-weight:800}
+.hh span{display:block;font-size:24px;color:var(--co);font-weight:700;margin-top:6px}
+.hs{margin:0 0 22px;color:var(--sub);font-size:15px}
+.hsteps{list-style:none;padding:0;margin:0 0 24px;display:grid;gap:10px;text-align:left}
+.hsteps li{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.hsteps b{flex:none;width:40px;height:40px;border-radius:50%;background:var(--co);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px}
+.hsteps span{font-weight:700;font-size:18px;line-height:1.35}
+.hsteps small{display:block;font-weight:400;font-size:14px;color:var(--sub)}
+.hgo{flex-direction:column;min-height:72px;font-size:22px;border-radius:16px}
+.hgo small{font-size:15px;font-weight:500;opacity:.9}
 footer{text-align:center;color:var(--sub);font-size:12.5px;line-height:1.6;margin-top:24px}
 footer.pf img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid #E2D9CB;box-shadow:0 2px 10px rgba(31,30,28,.08)}footer.pf h2{text-align:left;font-size:17px;color:var(--ink,#1F1E1C);margin:0 0 10px}footer.pf .hint{margin-top:6px}
 </style>
 </head>
 <body>
 <main>
-<header><h1>취업 컨설팅 접수</h1><p>Job consulting check-in · 네다바웨이 · 제주대학교 외국인 채용 박람회</p></header>
+<header id="top" hidden><h1>취업 컨설팅 접수</h1><p>Job consulting check-in · 네다바웨이 · 제주대학교 외국인 채용 박람회</p></header>
 
-<section id="form">
+<section id="home">
+ <p class="hk">NEDABAHWAY · 제주대학교 외국인 채용 박람회</p>
+ <h1 class="hh">취업 컨설팅<span>Job Consulting</span></h1>
+ <p class="hs">1:1 상담 약 15분 · About 15 minutes, one-on-one</p>
+ <ol class="hsteps">
+  <li><b>1</b><span>내 정보와 자소서 넣기<small>Add your info and cover letter</small></span></li>
+  <li><b>2</b><span>번호 받고 기다리기<small>Get your number and wait</small></span></li>
+  <li><b>3</b><span>결과를 휴대폰으로 받기<small>Get your result on your phone</small></span></li>
+ </ol>
+ <button class="btn wide hgo" id="goBtn">접수 시작하기<small>Start check-in</small></button>
+</section>
+<section id="form" hidden>
  <div class="card">
   <h2>나에 대해<span class="en">About you</span></h2>
   <label for="no">번호<span class="en">Number (on your ticket, if you have one)</span></label><input type="text" id="no" inputmode="numeric" autocomplete="off" placeholder="예: 7">
@@ -285,12 +308,17 @@ function cardHTML(c){const L=c.labels||{};let h='<div class="res">';
  h+=`<p class="hint" style="margin-top:14px">이 화면을 캡처해 두세요. 24시간 뒤 지워집니다.<br>Take a screenshot. This page is deleted after 24 hours.</p></div>`;return h}
 let poll=null;
 async function tick(){if(!TOK)return;try{const s=await rpc('booth_status',{p_token:TOK});if(!s){return}render(s)}catch(e){}}
-function showWait(){$('#form').hidden=true;$('#waitBox').hidden=false;render(null);scrollTo(0,0);clearInterval(poll);tick();poll=setInterval(tick,3000)}
+function showWait(){$('#home').hidden=true;$('#top').hidden=false;$('#form').hidden=true;$('#waitBox').hidden=false;render(null);scrollTo(0,0);clearInterval(poll);tick();poll=setInterval(tick,3000)}
 $('#newBtn').addEventListener('click',()=>{if(!confirm('처음부터 다시 접수할까요? / Start a new check-in?'))return;clearInterval(poll);TOK='';NO='';pending=[];localStorage.removeItem('booth_tok');localStorage.removeItem('booth_no');iImgs=[];thumbs();['#no','#nm','#field','#org','#hope','#major','#resTxt','#langOther'].forEach(k=>$(k).value='');$('#agree').checked=false;$('#stF').textContent='';$('#stI').textContent='';$('#waitBox').hidden=true;$('#form').hidden=false;scrollTo(0,0)});
 {const rq=new URLSearchParams(location.search).get('r');
- if(rq&&/^[0-9a-f-]{36}$/i.test(rq)){$('#form').hidden=true;$('#newBtn').hidden=true;$('#waitBox').hidden=false;$('#wNo').textContent='';$('#wBody').innerHTML='<p>불러오는 중입니다… / Loading…</p>';
+ if(rq&&/^[0-9a-f-]{36}$/i.test(rq)){$('#home').hidden=true;$('#top').hidden=false;$('#form').hidden=true;$('#newBtn').hidden=true;$('#waitBox').hidden=false;$('#wNo').textContent='';$('#wBody').innerHTML='<p>불러오는 중입니다… / Loading…</p>';
   (async function load(n){try{const s=await rpc('booth_status',{p_token:rq});if(!s){$('#wBody').innerHTML='<p>결과가 없거나 24시간이 지나 지워졌습니다.<br><span class="hint">This result is not available or was deleted after 24 hours.</span></p>';return}render(s)}catch(e){if(n<4)setTimeout(()=>load(n+1),3000);else $('#wBody').innerHTML='<p>연결이 느립니다. 잠시 뒤 다시 열어 주세요.<br><span class="hint">Slow connection. Please open it again later.</span></p>'}})(0);
  }else if(TOK)showWait();}
+function goHome(){$('#home').hidden=false;$('#top').hidden=true;$('#form').hidden=true;scrollTo(0,0)}
+function goForm(){$('#home').hidden=true;$('#top').hidden=false;$('#form').hidden=false;scrollTo(0,0)}
+$('#goBtn').addEventListener('click',()=>{goForm();try{history.pushState({f:1},'','#form')}catch{}});
+addEventListener('popstate',()=>{if(!TOK&&!new URLSearchParams(location.search).get('r'))(location.hash==='#form'?goForm:goHome)()});
+if(!TOK&&!new URLSearchParams(location.search).get('r')&&location.hash==='#form')goForm();
 </script>
 </body>
 </html>
