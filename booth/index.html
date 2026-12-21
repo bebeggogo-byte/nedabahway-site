@@ -378,10 +378,11 @@ function render(s){
  if(!ph.stage||ph.stage==='wait')h=`<h2>접수되었습니다</h2><p>잠시 기다려 주세요. 차례가 되면 부르겠습니다.<br><span class="hint">Submitted. Please wait. We will call you.</span></p>`;
  else{h=`<h2>${two(ph.title)}</h2>`+(ph.msg?`<p class="msg">${two(ph.msg)}</p>`:'');
   if(Array.isArray(ph.steps)&&ph.steps.length)h+=`<ol class="steps">${ph.steps.map((x,i)=>`<li class="${i===ph.now?'on':i<ph.now?'done':''}">${i+1}. ${two(x)}</li>`).join('')}</ol>`}
- if(ph.card)h+=cardHTML(ph.card);
+ if(ph.card){window.__PDF=ph.card.pdf&&ph.card.pdf.b64||'';h+=cardHTML(ph.card)}
  $('#wBody').innerHTML=h;
 }
 function cardHTML(c){const L=c.labels||{};let h='<div class="res">';
+ if(c.pdf&&c.pdf.b64)h+=`<p style="margin:0 0 14px"><button class="btn wide" type="button" id="pdfDl" data-name="${esc(c.pdf.name||'result.pdf')}">PDF 받기 · Download PDF</button></p>`;
  if((c.kw||[]).length)h+=`<h3>${two(L.kw)}</h3><div class="kws">${c.kw.map(k=>`<span>${two(k)}</span>`).join('')}</div>`;
  if(c.first&&c.first[0])h+=`<h3>${two(L.first)}</h3><p class="sp">${two(c.first)}</p>`;
  if(c.corp&&c.corp[0])h+=`<h3>${two(L.corp)}${c.corpName?' · '+esc(c.corpName):''}</h3><p class="sp">${two(c.corp)}</p>`;
@@ -390,6 +391,7 @@ function cardHTML(c){const L=c.labels||{};let h='<div class="res">';
  if(Array.isArray(c.sections))for(const x of c.sections){h+=`<h3>${two(x.h)}</h3>`;if(x.text&&x.text[0])h+=`<p class="sp">${esc(x.text[0])}</p>`+(x.text[1]?`<p class="sp tr" dir="auto">${esc(x.text[1])}</p>`:'');if((x.items||[]).length)h+=`<ol class="visa">${x.items.map(i=>`<li>${two(i)}</li>`).join('')}</ol>`}
  if(c.visa&&c.visa.h)h+=`<h3>${two(c.visa.h)}</h3><ol class="visa">${(c.visa.items||[]).map(x=>`<li>${two(x)}</li>`).join('')}</ol><p class="hint">${two(c.visa.note)}</p>`;
  h+=`<p class="hint" style="margin-top:14px">이 화면을 캡처해 두세요. 24시간 뒤 지워집니다.<br>Take a screenshot. This page is deleted after 24 hours.</p></div>`;return h}
+document.addEventListener('click',e=>{const b=e.target.closest('#pdfDl');if(!b||!window.__PDF)return;const bin=atob(window.__PDF);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const url=URL.createObjectURL(new Blob([u],{type:'application/pdf'}));const a=document.createElement('a');a.href=url;a.download=b.dataset.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>{try{window.open(url,'_blank')}catch{}},300)});
 let poll=null;
 async function tick(){if(!TOK)return;try{const s=await rpc('booth_status',{p_token:TOK});if(!s){return}render(s)}catch(e){}}
 $('#rdBtn').addEventListener('click',()=>{let l='';try{l=localStorage.getItem('booth_lang')||''}catch{}Reader.open(l)});
