@@ -403,6 +403,17 @@ function goForm(){$('#home').hidden=true;$('#top').hidden=false;$('#form').hidde
 $('#goBtn').addEventListener('click',()=>{goForm();try{history.pushState({f:1},'','#form')}catch{}});
 addEventListener('popstate',()=>{if(!TOK&&!new URLSearchParams(location.search).get('r'))(location.hash==='#form'?goForm:goHome)()});
 if(!TOK&&!new URLSearchParams(location.search).get('r')&&location.hash==='#form')goForm();
+{const P=new URLSearchParams(location.search);
+ if(P.get('add')){clearInterval(poll);TOK='';NO='';pending=[];
+  const nm=(P.get('nm')||'').slice(0,40),nat=(P.get('nat')||'').slice(0,20),lg=(P.get('lang')||'').slice(0,40);
+  if(nm)$('#nm').value=nm;
+  if(nat){if([...$('#nat').options].some(o=>o.value===nat))$('#nat').value=nat;else{$('#nat').value='other';$('#natOther').value=nat}$('#nat').dispatchEvent(new Event('change'))}
+  if(lg&&[...$('#lang').options].some(o=>o.value===lg)){$('#lang').value=lg;$('#lang').dispatchEvent(new Event('change'))}
+  $('#waitBox').hidden=true;goForm();
+  const h=document.createElement('p');h.className='hint';h.style.cssText='background:#FFFDF9;border:1px solid #0047AB;border-radius:12px;padding:10px 12px;margin:0 0 12px;color:#1F1E1C';
+  h.innerHTML='<b>이력서·자기소개서 파일을 넣고 제출해 주세요.</b><br>Please attach your CV or cover letter (PDF or photo) and submit.';
+  const f=$('#form');f.insertBefore(h,f.firstChild);
+  setTimeout(()=>{const z=$('#files');const lab=z&&(z.closest('section,fieldset,div'));(lab||z).scrollIntoView({block:'center'})},300)}}
 </script>
 </body>
 </html>
