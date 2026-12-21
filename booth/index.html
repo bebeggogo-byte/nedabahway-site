@@ -110,6 +110,8 @@ footer.pf img{display:block;width:100%;height:auto;border-radius:10px;border:1px
 #rdr .rb button{flex:1;font:inherit;font-weight:700;font-size:16px;min-height:50px;border-radius:12px;cursor:pointer;border:1px solid #0047AB}
 #rdr .rb .pv{background:#FFFDF9;color:#0047AB}#rdr .rb .nx{background:#0047AB;color:#fff}#rdr .rb button:disabled{opacity:.35}
 
+
+@media print{#top,#home,#form,#newBtn,#rdBtn,.noprint,#rdr{display:none!important}body{background:#fff}#waitBox{margin:0}}
 </style>
 </head>
 <body>
@@ -382,6 +384,7 @@ function render(s){
  $('#wBody').innerHTML=h;
 }
 function cardHTML(c){const L=c.labels||{};let h='<div class="res">';
+ if(c.print)h+=`<p style="margin:0 0 14px" class="noprint"><button class="btn wide" type="button" onclick="window.print()">PDF로 저장 · Save as PDF</button></p>`;
  if(c.pdf&&c.pdf.b64)h+=`<p style="margin:0 0 14px"><button class="btn wide" type="button" id="pdfDl" data-name="${esc(c.pdf.name||'result.pdf')}">PDF 받기 · Download PDF</button></p>`;
  if((c.kw||[]).length)h+=`<h3>${two(L.kw)}</h3><div class="kws">${c.kw.map(k=>`<span>${two(k)}</span>`).join('')}</div>`;
  if(c.first&&c.first[0])h+=`<h3>${two(L.first)}</h3><p class="sp">${two(c.first)}</p>`;
