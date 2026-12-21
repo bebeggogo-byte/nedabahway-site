@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>가치관·강점 찾기 · Find your values & strengths</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#F4EEE4;color:#1F1E1C;font-family:Pretendard,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:520px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}
+.top{display:flex;gap:6px;margin:0 0 12px}.top i{flex:1;height:5px;border-radius:3px;background:#DDD5C8}.top i.on{background:#0047AB}
+.k{font-size:13px;font-weight:700;color:#0047AB;margin:0 0 4px}
+h1{font-size:23px;line-height:1.3;margin:0 0 4px;word-break:keep-all}.en{display:block;font-size:14px;font-weight:500;color:#5c574f;margin-top:2px}
+.hint{font-size:14px;color:#5c574f;margin:6px 0 12px;line-height:1.5}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.w{font:inherit;text-align:left;border:1.5px solid #DDD5C8;background:#FFFDF9;color:#1F1E1C;border-radius:12px;padding:10px 11px;min-height:64px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.w b{display:block;font-size:15.5px;line-height:1.3;word-break:keep-all}.w small{display:block;font-size:12px;color:#5c574f;margin-top:2px;line-height:1.3}
+.w[aria-pressed=true]{background:#0047AB;border-color:#0047AB;color:#fff}.w[aria-pressed=true] small{color:#dfe8ff}
+.pair{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:stretch;margin:0 0 12px}
+.vs{align-self:center;font-size:12px;color:#8A8378}
+.t{font:inherit;border:2px solid #DDD5C8;background:#FFFDF9;color:#1F1E1C;border-radius:14px;padding:12px 8px;min-height:118px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent;transition:opacity .2s}
+.t b{font-size:17px;line-height:1.25;word-break:keep-all}.t small{font-size:12.5px;color:#5c574f}.t em{font-style:normal;font-size:11.5px;color:#5c574f;line-height:1.35;margin-top:3px}
+.t.win{background:#0047AB;border-color:#0047AB;color:#fff}.t.win small,.t.win em{color:#dfe8ff}.t.win::after{content:'★';position:absolute;top:6px;right:9px}
+.t.lose{opacity:.35;border-style:dashed}.t.lose b{text-decoration:line-through}
+.best{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}.best span{background:#FFFDF9;border:1px solid #0047AB;border-radius:99px;padding:5px 11px;font-weight:700;font-size:14px}
+.box{background:#FFFDF9;border:1px solid #DDD5C8;border-radius:14px;padding:14px;margin:0 0 12px}.box h2{font-size:15px;margin:0 0 8px;color:#0047AB}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#F4EEE4;border-top:1px solid #DDD5C8;padding:10px 16px calc(12px + env(safe-area-inset-bottom))}
+.bar div{max-width:520px;margin:0 auto;display:flex;gap:8px}
+.btn{flex:1;font:inherit;font-weight:700;font-size:16px;min-height:52px;border-radius:12px;border:1px solid #0047AB;background:#0047AB;color:#fff;cursor:pointer}
+.btn.g{background:#FFFDF9;color:#0047AB;flex:0 0 auto;padding:0 16px}.btn:disabled{opacity:.35}
+.ok{color:#2E7D4F;font-weight:700}.err{color:#B3261E}
+</style></head><body><main id="app"></main><div class="bar"><div id="bar"></div></div>
+<script>
+const SB_URL='https://quxhgkyuefmrdxzohlcx.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF1eGhna3l1ZWZtcmR4em9obGN4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MDY0NjEsImV4cCI6MjExMjk4MjQ2MX0.54Z3pQ2EpqFy8JMtvbI3tSFGnsa9OUPhz_xKm06lwb0';
+const W={"VALS": [["함께하는 것", "혼자가 아니라 같이 해내는 것"], ["나누는 것", "아는 것과 가진 것을 내어 주는 것"], ["소통하는 것", "말과 뜻이 서로 오가게 하는 것"], ["공감하는 것", "상대의 마음을 그 사람 입장에서 느끼는 것"], ["배려하는 것", "상대가 불편하지 않게 먼저 살피는 것"], ["존중하는 것", "상대의 생각과 속도를 인정하는 것"], ["기다리는 것", "재촉하지 않고 상대의 때를 기다리는 것"], ["곁을 지키는 것", "어려운 순간에 떠나지 않는 것"], ["신뢰를 지키는 것", "믿고 맡길 수 있게 행동하는 것"], ["정직한 것", "사실을 그대로 말하고 숨기지 않는 것"], ["책임지는 것", "맡은 일의 결과까지 감당하는 것"], ["원칙을 지키는 것", "바쁠 때도 정해진 절차를 따르는 것"], ["안전을 지키는 것", "사고와 위험을 미리 막는 것"], ["도전하는 것", "해 보지 않은 일에 먼저 나서는 것"], ["공정한 것", "한쪽에 치우치지 않고 같은 기준을 쓰는 것"], ["성실한 것", "작은 일도 꾸준히 빠짐없이 하는 것"], ["끝까지 하는 것", "시작한 일을 중간에 놓지 않는 것"], ["배우는 것", "모르는 것을 인정하고 익히는 것"], ["성장하는 것", "어제보다 나아지려는 것"], ["겸손한 것", "자신을 낮추고 다른 의견을 듣는 것"], ["감사하는 것", "받은 도움을 알고 표현하는 것"], ["봉사하는 것", "대가 없이 다른 사람을 돕는 것"], ["헌신하는 것", "맡은 사람과 일에 마음을 다하는 것"], ["정확한 것", "확인해서 틀림없이 하는 것"], ["근거를 따르는 것", "느낌보다 이유와 자료로 판단하는 것"], ["협력하는 것", "역할을 나눠 같은 목표를 이루는 것"], ["연결하는 것", "필요한 사람과 도움을 이어 주는 것"], ["희망을 주는 것", "나아질 수 있다는 믿음을 주는 것"], ["자립을 돕는 것", "상대가 스스로 할 수 있게 돕는 것"], ["전문성 쌓는 것", "그 일을 가장 잘 아는 사람이 되는 것"]], "STRS": [["경청력", "끝까지 듣고 핵심을 잡는 힘"], ["설명력", "어려운 내용을 쉽게 풀어 말하는 힘"], ["표현력", "생각을 말과 글로 분명히 전하는 힘"], ["공감 능력", "상대의 감정을 알아채고 반응하는 힘"], ["관찰력", "작은 변화를 먼저 알아보는 힘"], ["분석력", "문제의 원인을 나눠 따져 보는 힘"], ["문제해결력", "원인을 찾아 해결책을 실행하는 힘"], ["상황판단력", "지금 가장 중요한 것을 가려내는 힘"], ["침착함", "급한 상황에서도 흔들리지 않는 힘"], ["꼼꼼함", "빠진 것 없이 확인하는 힘"], ["체계성", "일을 순서와 구조로 정리하는 힘"], ["계획성", "목표까지의 일정을 미리 세우는 힘"], ["시간관리", "정해진 시간 안에 일을 마치는 힘"], ["우선순위 판단", "먼저 할 일을 정하는 힘"], ["실행력", "정한 일을 바로 행동으로 옮기는 힘"], ["끈기", "어려워도 포기하지 않고 계속하는 힘"], ["체력", "긴 근무를 버티는 몸의 힘"], ["적응력", "새 환경과 규칙에 빨리 익숙해지는 힘"], ["학습력", "새 지식과 기술을 빨리 익히는 힘"], ["피드백 수용", "지적을 받아들이고 바로 고치는 힘"], ["자기관리", "감정·건강·생활을 스스로 조절하는 힘"], ["조율력", "다른 의견을 모아 하나의 안으로 만드는 힘"], ["갈등관리", "부딪힘을 감정이 아닌 기준으로 푸는 힘"], ["팀워크", "팀 안에서 내 몫을 하며 돕는 힘"], ["리더십", "방향을 제시하고 사람을 움직이는 힘"], ["가르치는 힘", "다른 사람이 이해하고 해낼 수 있게 돕는 힘"], ["동기부여", "상대가 스스로 하고 싶게 만드는 힘"], ["신중함", "확인한 뒤 행동하는 힘"], ["주도성", "시키기 전에 먼저 맡아 하는 힘"], ["기록·정리력", "배운 것과 한 일을 정리해 남기는 힘"]], "VEN": {"함께하는 것": ["Doing things together", "Achieving together, not alone"], "나누는 것": ["Sharing", "Giving what I know and have"], "소통하는 것": ["Communicating", "Letting words and meaning go both ways"], "공감하는 것": ["Empathizing", "Feeling things from the other person’s side"], "배려하는 것": ["Being considerate", "Checking first so others are comfortable"], "존중하는 것": ["Respecting others", "Accepting other people’s ideas and pace"], "기다리는 것": ["Being patient", "Waiting for the other person without rushing"], "곁을 지키는 것": ["Standing by people", "Staying with people in hard moments"], "신뢰를 지키는 것": ["Keeping trust", "Acting so people can rely on me"], "정직한 것": ["Honesty", "Telling the facts as they are"], "책임지는 것": ["Responsibility", "Taking care of the results of my work"], "원칙을 지키는 것": ["Following the rules", "Following the steps even when busy"], "안전을 지키는 것": ["Safety", "Preventing accidents and risks"], "도전하는 것": ["Taking on challenges", "Stepping up to things I have not tried"], "공정한 것": ["Fairness", "Using the same standard for everyone"], "성실한 것": ["Diligence", "Doing even small things steadily"], "끝까지 하는 것": ["Finishing what I start", "Not stopping halfway"], "배우는 것": ["Learning", "Admitting what I don’t know and learning it"], "성장하는 것": ["Growing", "Trying to be better than yesterday"], "겸손한 것": ["Humility", "Listening to other people’s views"], "감사하는 것": ["Gratitude", "Noticing help and saying thank you"], "봉사하는 것": ["Serving others", "Helping without asking for anything back"], "헌신하는 것": ["Dedication", "Giving my whole heart to people and work"], "정확한 것": ["Accuracy", "Checking so there are no mistakes"], "근거를 따르는 것": ["Using evidence", "Deciding by reasons and data"], "협력하는 것": ["Cooperation", "Sharing roles toward one goal"], "연결하는 것": ["Connecting people", "Linking people with the help they need"], "희망을 주는 것": ["Giving hope", "Helping people believe things can get better"], "자립을 돕는 것": ["Supporting independence", "Helping people do it themselves"], "전문성 쌓는 것": ["Building expertise", "Becoming the person who knows the work best"]}, "SEN": {"경청력": ["Listening", "Hearing to the end and catching the key point"], "설명력": ["Explaining", "Making hard things easy to understand"], "표현력": ["Expressing ideas", "Saying and writing ideas clearly"], "공감 능력": ["Empathy", "Noticing feelings and responding"], "관찰력": ["Observation", "Noticing small changes first"], "분석력": ["Analysis", "Breaking a problem down to find the cause"], "문제해결력": ["Problem solving", "Finding the cause and carrying out a solution"], "상황판단력": ["Judgment", "Seeing what matters most right now"], "침착함": ["Calmness", "Staying steady in urgent moments"], "꼼꼼함": ["Attention to detail", "Checking so nothing is missed"], "체계성": ["Organization", "Putting work into order and structure"], "계획성": ["Planning", "Setting the schedule to a goal in advance"], "시간관리": ["Time management", "Finishing within the time given"], "우선순위 판단": ["Prioritizing", "Deciding what to do first"], "실행력": ["Getting things done", "Turning plans into action right away"], "끈기": ["Persistence", "Keeping going when it is hard"], "체력": ["Stamina", "Physical strength for long work hours"], "적응력": ["Adaptability", "Getting used to new places and rules quickly"], "학습력": ["Fast learning", "Learning new knowledge and skills quickly"], "피드백 수용": ["Taking feedback", "Accepting comments and fixing things right away"], "자기관리": ["Self-management", "Managing my feelings, health and daily life"], "조율력": ["Coordinating", "Bringing different opinions into one plan"], "갈등관리": ["Handling conflict", "Solving clashes by standards, not emotions"], "팀워크": ["Teamwork", "Doing my part and helping the team"], "리더십": ["Leadership", "Showing direction and moving people"], "가르치는 힘": ["Teaching", "Helping others understand and do it"], "동기부여": ["Motivating others", "Making others want to do it themselves"], "신중함": ["Carefulness", "Checking before acting"], "주도성": ["Initiative", "Taking things on before being asked"], "기록·정리력": ["Keeping records", "Writing down and organizing what I learned and did"]}};
+const P=new URLSearchParams(location.search),NM=(P.get('nm')||'').slice(0,40),NAT=(P.get('nat')||'').slice(0,20),LANG=(P.get('lang')||'').slice(0,40);
+const KEY='booth_find_'+NM;
+let S={step:'v',v:{p:[],b:[]},s:{p:[],b:[]},sent:false};try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.v)S=o}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const L=k=>k==='v'?W.VALS:W.STRS, EN=k=>k==='v'?W.VEN:W.SEN, DEF=(k,w)=>(L(k).find(x=>x[0]===w)||[])[1]||'';
+const pairs=p=>[[p[0],p[3]],[p[1],p[4]],[p[2],p[5]]];
+const TX={v:['가치관 찾기','Find your values','일할 때 나에게 가장 중요한 것은?','What matters most to you at work?'],s:['강점 찾기','Find your strengths','나는 일을 어떻게 잘 해내나요?','How do you get things done well?']};
+function render(){const app=document.getElementById('app'),bar=document.getElementById('bar');const k=S.step;
+ const top=`<div class="top">${['v','s','done'].map((x,i)=>`<i class="${['v','s','done'].indexOf(k)>=i?'on':''}"></i>`).join('')}</div>`;
+ if(k==='done'){const sent=S.sent?`<p class="ok">부스에 보냈습니다. 컨설턴트 화면에서 이어집니다.<br>Sent to the booth. Your consultant will continue from here.</p>`:`<p class="hint" id="st">부스로 보내는 중… / Sending…</p>`;
+  app.innerHTML=top+`<p class="k">${esc(NM)}</p><h1>나의 베스트 3<span class="en">Your best 3</span></h1>
+  <div class="box"><h2>가치관 · Values</h2><div class="best">${S.v.b.map(w=>`<span>★ ${esc(EN('v')[w]?.[0]||w)} <small>${esc(w)}</small></span>`).join('')}</div></div>
+  <div class="box"><h2>강점 · Strengths</h2><div class="best">${S.s.b.map(w=>`<span>★ ${esc(EN('s')[w]?.[0]||w)} <small>${esc(w)}</small></span>`).join('')}</div></div>`+sent;
+  bar.innerHTML=`<button class="btn g" id="back">다시 · Redo</button><button class="btn" id="re" ${S.sent?'hidden':''}>다시 보내기 · Send again</button>`;
+  document.getElementById('back').onclick=()=>{S.step='s';S.sent=false;save();render()};const re=document.getElementById('re');if(re)re.onclick=send;
+  if(!S.sent)send();return}
+ const T=S[k],t=TX[k];
+ if(T.p.length<6){
+  app.innerHTML=top+`<p class="k">${t[0]} · ${t[1]}</p><h1>${t[2]}<span class="en">${t[3]}</span></h1><p class="hint">눈이 먼저 가는 단어 6개를 누르세요. 다시 누르면 빠집니다.<br>Tap the 6 words that catch your eye first. Tap again to remove. <b>${T.p.length} / 6</b></p>
+  <div class="grid">${L(k).map(([w])=>`<button class="w" data-w="${esc(w)}" aria-pressed="${T.p.includes(w)}"><b>${esc(EN(k)[w]?.[0]||w)}</b><small>${esc(w)}</small></button>`).join('')}</div>`;
+  bar.innerHTML=k==='s'?`<button class="btn g" id="prev">◀ 가치관 · Values</button>`:'';
+  app.querySelectorAll('.w').forEach(b=>b.onclick=()=>{const w=b.dataset.w;T.p=T.p.includes(w)?T.p.filter(x=>x!==w):(T.p.length<6?[...T.p,w]:T.p);T.b=[];save();render();if(T.p.length===6)scrollTo(0,0)});
+ }else{
+  const st=w=>T.b.includes(w)?'win':pairs(T.p).some(([a,c])=>(a===w&&T.b.includes(c))||(c===w&&T.b.includes(a)))?'lose':'';
+  const card=w=>`<button class="t ${st(w)}" data-w="${esc(w)}"><b>${esc(EN(k)[w]?.[0]||w)}</b><small>${esc(w)}</small><em>${esc(EN(k)[w]?.[1]||'')}</em></button>`;
+  app.innerHTML=top+`<p class="k">${t[0]} · ${t[1]}</p><h1>둘 중 더 나다운 쪽은?<span class="en">Which one is more you?</span></h1><p class="hint">누른 단어는 베스트로 남고, 다른 단어는 지워집니다.<br>The word you tap stays in your best 3; the other is removed.</p>
+  ${pairs(T.p).map(([a,c])=>`<div class="pair">${card(a)}<span class="vs">or</span>${card(c)}</div>`).join('')}`;
+  bar.innerHTML=`<button class="btn g" id="edit">6개 다시 · Re-pick</button><button class="btn" id="next" ${T.b.length===3?'':'disabled'}>${k==='v'?'강점으로 · Strengths ▶':'완료 · Done ▶'}</button>`;
+  app.querySelectorAll('.t').forEach(b=>b.onclick=()=>{const w=b.dataset.w,pr=pairs(T.p).find(x=>x.includes(w)),o=pr[0]===w?pr[1]:pr[0];let bb=T.b.filter(x=>x!==o);bb=bb.includes(w)?bb.filter(x=>x!==w):[...bb,w];T.b=T.p.filter(x=>bb.includes(x));save();render()});
+  document.getElementById('edit').onclick=()=>{T.p=[];T.b=[];save();render();scrollTo(0,0)};
+  document.getElementById('next').onclick=()=>{S.step=k==='v'?'s':'done';save();render();scrollTo(0,0)};
+ }
+ const pv=document.getElementById('prev');if(pv)pv.onclick=()=>{S.step='v';save();render();scrollTo(0,0)};
+}
+let SENDING=false;
+async function send(){if(SENDING||S.sent)return;SENDING=true;const el=document.getElementById('st');
+ const p={no:NAT,name:NM||'(이름 없음)',goal:'no',field:'',org:'',hope:`[단어 토너먼트] 가치관: ${S.v.b.join(', ')} / 강점: ${S.s.b.join(', ')}`,major:'',level:'',lang:LANG,res_txt:'TOUR:'+JSON.stringify({v:S.v,s:S.s}),consent:true,file_count:0};
+ for(let t=0;t<3;t++){try{const r=await fetch(SB_URL+'/rest/v1/rpc/booth_submit',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p})});if(!r.ok)throw new Error(await r.text());S.sent=true;SENDING=false;save();render();return}catch(e){await new Promise(r=>setTimeout(r,1500*(t+1)))}}
+ SENDING=false;if(el)el.innerHTML='<span class="err">보내지 못했습니다. 인터넷을 확인하고 「다시 보내기」를 눌러 주세요. / Could not send. Check the internet and tap “Send again”.</span>'}
+render();
+</script></body></html>
