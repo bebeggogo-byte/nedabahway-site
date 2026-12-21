@@ -387,6 +387,7 @@ function cardHTML(c){const L=c.labels||{};let h='<div class="res">';
  if(c.corp&&c.corp[0])h+=`<h3>${two(L.corp)}${c.corpName?' · '+esc(c.corpName):''}</h3><p class="sp">${two(c.corp)}</p>`;
  if(c.why&&c.why[0])h+=`<h3>${two(L.why)}</h3><p class="sp">${two(c.why)}</p>`;
  if(c.speech&&c.speech[0])h+=`<h3>${two(L.speech)}</h3><p class="sp">${esc(c.speech[0])}</p>`+(c.speech[1]?`<p class="sp tr" dir="auto">${esc(c.speech[1])}</p>`:'');
+ if(Array.isArray(c.sections))for(const x of c.sections){h+=`<h3>${two(x.h)}</h3>`;if(x.text&&x.text[0])h+=`<p class="sp">${esc(x.text[0])}</p>`+(x.text[1]?`<p class="sp tr" dir="auto">${esc(x.text[1])}</p>`:'');if((x.items||[]).length)h+=`<ol class="visa">${x.items.map(i=>`<li>${two(i)}</li>`).join('')}</ol>`}
  if(c.visa&&c.visa.h)h+=`<h3>${two(c.visa.h)}</h3><ol class="visa">${(c.visa.items||[]).map(x=>`<li>${two(x)}</li>`).join('')}</ol><p class="hint">${two(c.visa.note)}</p>`;
  h+=`<p class="hint" style="margin-top:14px">이 화면을 캡처해 두세요. 24시간 뒤 지워집니다.<br>Take a screenshot. This page is deleted after 24 hours.</p></div>`;return h}
 let poll=null;
