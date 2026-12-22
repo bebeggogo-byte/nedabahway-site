@@ -19,11 +19,9 @@ nedabahway-site/
 ├── design-lab/                 # 디자인 실험 결
 ├── iden/                       # IDEN 책 자료
 ├── learning/                   # 학습 노트
-├── quant/                      # 정량 분석 모듈
 ├── radio/                      # 라디오 콘텐츠
 ├── sbm-progress.json           # SBM 관찰 Atlas 진행 상태
 ├── swarm/                      # 에이전트 스웜 페이지
-├── trading/                    # 트레이딩 모듈
 ├── vault/                      # Obsidian Vault 일부 노출
 ├── workbook/                   # 워크북 자료
 ├── *.html                      # 메인 페이지 50+ (index·about·programs·magazine·learning 등)
