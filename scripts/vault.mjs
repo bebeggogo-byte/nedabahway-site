@@ -24,7 +24,7 @@ import { deflateRawSync, inflateRawSync } from 'node:zlib';
 
 const SALT = Buffer.from('15f2ff39a12774b48602e772f7455327', 'hex');
 const MARK = '<meta name="nw-vault" content="1">';
-const NEVER_DEPLOYED = /^(_archive|\.moai|\.claude|\.github|quant|swarm|trading|vault|node_modules|_build|radio\/store|radio\/mvp|resources\/_console|resources\/_data|resources\/_build|blog\/perspective\/_archive_v2_20|blog\/perspective\/perspective_old_129)\//;
+const NEVER_DEPLOYED = /^(_archive|\.moai|\.claude|\.github|swarm|vault|node_modules|_build|radio\/store|radio\/mvp|resources\/_console|resources\/_data|resources\/_build|blog\/perspective\/_archive_v2_20|blog\/perspective\/perspective_old_129)\//;
 
 const mode = process.argv[2];
 if (!['encrypt', 'decrypt', 'list'].includes(mode)) {
