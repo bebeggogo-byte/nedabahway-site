@@ -171,6 +171,18 @@
     .member-info div{grid-template-columns:1fr;gap:2px}
   }
 
+  /* 주소 찾기 창 */
+  #addr[readonly]{cursor:pointer}
+  #addr[readonly]+#addrBtn{display:none}
+  .pc{position:fixed;inset:0;z-index:200;background:rgba(20,18,15,.55);display:none;align-items:center;justify-content:center}
+  .pc.on{display:flex}
+  .pc-box{background:#fff;width:100%;max-width:520px;height:100%;max-height:640px;display:flex;flex-direction:column;overflow:hidden}
+  .pc-top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #ddd6c8;font-weight:700;font-size:18px}
+  .pc-top button,.pc-foot button{font:inherit;font-size:16px;font-weight:700;border:0;background:none;color:#1D4ED8;padding:10px;cursor:pointer}
+  .pc-body{flex:1;min-height:0}
+  .pc-foot{border-top:1px solid #ddd6c8;text-align:center;padding:4px}
+  @media (max-width:560px){.pc{align-items:stretch}.pc-box{max-height:none}}
+
   /* 읽기 쉬운 글씨 크기 */
   .hint{font-size:15.5px;line-height:1.6}
   .card p{font-size:16.5px}
@@ -241,12 +253,12 @@
     <article class="card photo dense" style="--img:url('img/08_sea.jpg')">
       <div class="txt">
         <div class="eyebrow">나아갈 방향</div>
-        <h2>더불어 활동하며, 눈앞의 문제를 함께 풀어 갑니다</h2>
-        <p>가르치고 배우는 데 그치지 않고, 서로 더불어 활동하는 장을 만들고자 합니다. 세계 각국에서 함께하는 이들과도 이 과정을 함께합니다.</p>
+        <h2>서귀포에서 과정을 갖추고, 세계로 나아갑니다</h2>
+        <p>김창환&nbsp;대표가 대학생 때부터 해외 여러 지역에서 교육봉사를 하며 이어 온 네트워크를 활용합니다. 그 지역과 문화에 맞는 프로젝트를 함께 설계하고 수행하려 합니다.</p>
         <ol class="steps3">
-          <li><b>더불어 활동하는 장</b>누구나 자기가 잘하는 일로 참여합니다.</li>
-          <li><b>인성과 미래시대 교육과정</b>인성을 바탕으로, 미래에 필요한 힘을 함께 기릅니다.</li>
-          <li><b>함께 푸는 문제</b>직면한 문제를 현지의 상황과 필요, 문화에 맞게 해결해 갑니다.</li>
+          <li><b>서귀포에서</b>지역에 맞는 프로젝트를 설계하고 수행하는 과정을 먼저 갖춥니다.</li>
+          <li><b>다른 지역에서</b>완성된 결과물을 전하기보다, 그 과정을 스스로 갖추도록 돕습니다.</li>
+          <li><b>세계에서</b>현지 분들과 함께 그곳의 상황과 문화에 맞는 프로젝트를 만듭니다.</li>
         </ol>
       </div>
     </article>
@@ -254,9 +266,9 @@
     <article class="card photo dense" style="--img:url('img/06_together.jpg')">
       <div class="txt">
         <div class="eyebrow">함께하는 사람들</div>
-        <h2>서귀포에서 익힌 과정으로, 필요한 곳까지 나아갑니다</h2>
-        <p>교육·코칭·상담·행정·돌봄의 전문성을 가진 개인들이 모여, 서귀포와 제주에 맞는 교육을 만드는 과정을 함께 익힙니다.</p>
-        <p>그 과정을 가지고 협력이 필요한 곳까지 나아가고자 합니다. 가정도 함께 참여하는 단체가 되기를 바라며, 이번 정회원 모집이 그 첫 단계입니다.</p>
+        <h2>각자 잘하는 일로 함께합니다</h2>
+        <p>교육·코칭·상담·행정·돌봄의 전문성을 가진 개인들이 모입니다. 인성과 미래 사회를 준비하는 교육을 하고, 함께 활동하며 지금 겪는 문제를 해결합니다.</p>
+        <p>가정도 함께 참여하는 단체가 되기를 바랍니다. 이번 정회원 모집이 그 첫 단계입니다.</p>
       </div>
     </article>
     <!-- 7 -->
@@ -269,7 +281,7 @@
           <div><dt>권리</dt><dd>총회에서 함께 결정합니다(의결권)</dd></div>
           <div><dt>참여</dt><dd>원할 때만 참여합니다</dd></div>
           <div><dt>회비</dt><dd>가입비 없음, 회비는 자율 납부</dd></div>
-          <div><dt>후원</dt><dd>정기후원은 1인 매월 1천 원까지, 특정후원은 개별 연락</dd></div>
+          <div><dt>후원</dt><dd>정기후원은 한 분당 매월 1천 원, 특정후원은 개별 연락</dd></div>
           <div><dt>탈퇴</dt><dd>언제든 가능, 정보는 바로 파기</dd></div>
         </dl>
         <a class="cta" href="#joinForm">가입 신청서 쓰기</a>
@@ -289,7 +301,7 @@
   <!-- 6. 가입 신청서 -->
   <section class="story" id="joinForm" style="border-top:0;padding-top:34px">
     <h2>정회원 가입 신청서</h2>
-    <p class="hint" style="margin-top:-6px">작성에 3분 정도 걸립니다. 입력하신 정보는 회원명부와 비영리민간단체 등록 서류에만 씁니다.</p>
+    <p class="hint" style="margin-top:-6px">작성에 3분 정도 걸립니다. 입력하신 정보는 회원명부와 비영리민간단체 등록 서류, 총회와 후원 안내에만 씁니다.</p>
     <div class="notice" id="previewNote">지금은 미리보기 화면입니다. 신청서를 제출해도 저장되지 않습니다.</div>
 
     <form id="f" novalidate>
@@ -318,7 +330,7 @@
       <div class="field" data-f="addr">
         <label class="l" for="addr">주소<em>*</em></label>
         <div class="row">
-          <input type="text" id="addr" autocomplete="street-address" placeholder="도로명 주소">
+          <input type="text" id="addr" autocomplete="off" placeholder="여기를 눌러 주소를 찾으세요">
           <button type="button" class="btn-sub" id="addrBtn">주소 찾기</button>
         </div>
         <input type="text" id="addr2" placeholder="상세 주소 (동·호수)" style="margin-top:8px">
@@ -352,7 +364,7 @@
           <label><input type="checkbox" value="정기후원 매월 1,000원"> 정기후원 매월 1,000원</label>
           <label><input type="checkbox" value="특정후원 개별 연락"> 특정후원 상담</label>
         </div>
-        <div class="hint">정기후원은 한 사람이 매월 1천 원까지만 받습니다.<br>특정후원은 개별 연락으로 받습니다.<br>방법은 따로 안내해 드립니다.<br>기부금 영수증은 아직 발급되지 않습니다. 2027년에는 발급할 수 있도록 준비하겠습니다.</div>
+        <div class="hint">정기후원은 한 분당 매월 1천 원입니다. 그보다 많이 받지 않습니다.<br>특정후원은 쓰임을 정해 후원하시는 방법입니다. 표시해 주시면 개별로 연락드립니다.<br>기부금 영수증은 아직 발급되지 않습니다. 2027년에는 발급할 수 있도록 준비하겠습니다.</div>
       </div>
 
       <div class="field" data-f="consent">
@@ -412,7 +424,7 @@
       </div>
 
       <button type="submit" class="submit" id="submitBtn">가입 신청하기</button>
-      <p class="hint" style="text-align:center;margin-top:12px">제출 후 수정이 필요하시면 hello@nedabah.org 으로 알려 주세요.</p>
+      <p class="hint" style="text-align:center;margin-top:12px">제출 후 수정이 필요하시면 hello@nedabah.org로 알려 주세요.</p>
     </form>
 
     <div class="done" id="done">
@@ -438,11 +450,17 @@
     5. 처리 위탁: 회원 정보 저장을 위해 데이터베이스 서비스(Supabase, 서울 리전)를 이용합니다.<br>
     6. 안전성 확보: 저장된 정보는 외부에서 조회할 수 없도록 접근을 막고, 대표와 기록·회계 담당 부대표만 열람합니다.<br>
     7. 만 14세 미만 아동의 개인정보는 받지 않습니다.<br>
-    8. 정보주체의 권리: 열람·정정·삭제·처리정지를 hello@nedabah.org 으로 요청하실 수 있습니다.<br>
+    8. 정보주체의 권리: 열람·정정·삭제·처리정지를 hello@nedabah.org로 요청하실 수 있습니다.<br>
     시행일: 2026년 12월
     </div>
   </details>
 </div></footer>
+
+<div class="pc" id="pcLayer" role="dialog" aria-modal="true" aria-label="주소 찾기"><div class="pc-box">
+  <div class="pc-top"><span>주소 찾기</span><button type="button" id="pcClose">닫기</button></div>
+  <div class="pc-body" id="pcBody"></div>
+  <div class="pc-foot"><button type="button" id="pcManual">찾는 주소가 없으면 직접 입력하기</button></div>
+</div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
@@ -495,10 +513,28 @@ phone.addEventListener('input',()=>{
 });
 
 /* ===== 주소 찾기 ===== */
-document.getElementById('addrBtn').onclick=()=>{
-  if(!window.daum || !daum.Postcode){ alert('주소 찾기를 불러오지 못했습니다. 주소를 직접 입력해 주세요.'); document.getElementById('addr').focus(); return; }
-  new daum.Postcode({oncomplete:d=>{ document.getElementById('addr').value=(d.roadAddress||d.jibunAddress); document.getElementById('addr2').focus(); }}).open();
-};
+/* 주소 칸을 누르면 바로 검색 창이 열립니다. 카카오톡 안에서도 열리도록 새 창 대신 화면 안에 띄웁니다. */
+const addrEl=document.getElementById('addr'), addr2El=document.getElementById('addr2'), pcLayer=document.getElementById('pcLayer'), pcBody=document.getElementById('pcBody');
+let addrManual=false;
+const pcReady=()=>!!(window.daum && (daum.Postcode));
+function closePc(){ pcLayer.classList.remove('on'); pcBody.innerHTML=''; document.body.style.overflow=''; }
+function manualAddr(){ addrManual=true; addrEl.readOnly=false; addrEl.placeholder='도로명 주소를 입력해 주세요'; closePc(); addrEl.focus(); }
+function openPc(){
+  if(pcLayer.classList.contains('on')) return;
+  if(!pcReady()){ manualAddr(); return; }
+  addrEl.blur(); pcLayer.classList.add('on'); document.body.style.overflow='hidden'; pcBody.innerHTML='';
+  new daum.Postcode({width:'100%',height:'100%',focusInput:true,oncomplete:d=>{
+    addrEl.value=(d.roadAddress||d.jibunAddress)+(d.buildingName? ' ('+d.buildingName+')':'');
+    addrManual=false; addrEl.readOnly=true; mark('addr',false); closePc(); addr2El.focus();
+  }}).embed(pcBody,{autoClose:false});
+}
+if(pcReady()) addrEl.readOnly=true;
+addrEl.addEventListener('click',()=>{ if(!addrManual) openPc(); });
+addrEl.addEventListener('keydown',e=>{ if(!addrManual && e.key!=='Tab' && e.key!=='Shift'){ e.preventDefault(); openPc(); } });
+document.getElementById('addrBtn').onclick=()=>{ addrManual=false; openPc(); };
+document.getElementById('pcClose').onclick=closePc;
+document.getElementById('pcManual').onclick=manualAddr;
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closePc(); });
 
 /* ===== 서명 패드 ===== */
 const cv=document.getElementById('sig'), ctx=cv.getContext('2d'), ph=document.getElementById('sigPh');
@@ -581,7 +617,7 @@ document.getElementById('f').addEventListener('submit',async e=>{
     const {data,error}=await sb.rpc('join_member',{p:row});
     if(error){
       btn.disabled=false; btn.textContent='가입 신청하기';
-      if((error.message||'').includes('duplicate')) alert('이미 같은 휴대전화 번호로 가입되어 있습니다. 수정이 필요하시면 hello@nedabah.org 으로 알려 주세요.');
+      if((error.message||'').includes('duplicate')) alert('이미 같은 휴대전화 번호로 가입되어 있습니다. 수정이 필요하시면 hello@nedabah.org로 알려 주세요.');
       else alert('제출하지 못했습니다. 잠시 뒤 다시 시도해 주세요.\n('+error.message+')');
       return;
     }
